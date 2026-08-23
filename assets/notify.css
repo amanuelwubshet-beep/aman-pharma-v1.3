@@ -1,0 +1,268 @@
+/* Aman Pharma branded notifications */
+
+:root {
+  --aman-bg: #fafafa;
+  --aman-surface: #ffffff;
+  --aman-surface2: #f5f5f5;
+  --aman-border: #c9c9c9;
+  --aman-text: #1a1a1a;
+  --aman-text2: #555555;
+  --aman-text3: #777777;
+  --aman-teal: #F5C95D;
+  --aman-sky: #d4a83a;
+  --aman-red: #f87171;
+  --aman-red2: #ef4444;
+  --aman-amber: #d4a83a;
+  --aman-amber2: #f59e0b;
+  --aman-indigo: #d4a83a;
+  --aman-indigo2: #a8862a;
+  --aman-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+  --aman-grad: linear-gradient(135deg, var(--aman-teal), var(--aman-sky));
+  --aman-grad-red: linear-gradient(135deg, var(--aman-red), var(--aman-red2));
+  --aman-grad-amber: linear-gradient(135deg, var(--aman-amber), var(--aman-amber2));
+  --aman-grad-indigo: linear-gradient(135deg, var(--aman-indigo), var(--aman-indigo2));
+}
+
+/* ---------- Toasts (top right) ---------- */
+.toast-wrap {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.98));
+  border: 1px solid var(--aman-border);
+  box-shadow: var(--aman-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: amanToastIn 0.4s cubic-bezier(0.21, 1.02, 0.73, 1);
+}
+.toast::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--aman-grad);
+}
+.toast.toast-error::before { background: var(--aman-grad-red); }
+.toast.toast-warn::before { background: var(--aman-grad-amber); }
+.toast.toast-info::before { background: var(--aman-grad-indigo); }
+
+.toast-logo-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 13px;
+  background: var(--aman-grad);
+}
+.toast.toast-error .toast-logo-wrap { background: var(--aman-grad-red); }
+.toast.toast-warn .toast-logo-wrap { background: var(--aman-grad-amber); }
+.toast.toast-info .toast-logo-wrap { background: var(--aman-grad-indigo); }
+.toast-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+  display: block;
+  background: var(--aman-surface2);
+}
+.toast-icon-badge {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1a1a1a;
+  background: var(--aman-grad);
+  border: 2px solid var(--aman-bg);
+}
+.toast.toast-error .toast-icon-badge { background: var(--aman-grad-red); color: #1f0a0a; }
+.toast.toast-warn .toast-icon-badge { background: var(--aman-grad-amber); color: #1f1403; }
+.toast.toast-info .toast-icon-badge { background: var(--aman-grad-indigo); color: #0c0a1f; }
+
+.toast-body { flex: 1; min-width: 0; }
+.toast-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--aman-text);
+  margin-bottom: 2px;
+  background: var(--aman-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.toast.toast-error .toast-title { background: var(--aman-grad-red); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.toast.toast-warn .toast-title { background: var(--aman-grad-amber); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.toast.toast-info .toast-title { background: var(--aman-grad-indigo); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.toast-msg { font-size: 13px; color: var(--aman-text2); line-height: 1.5; }
+.toast-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--aman-border);
+  background: transparent;
+  color: var(--aman-text3);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  font-family: inherit;
+}
+.toast-close:hover { color: var(--aman-teal); border-color: var(--aman-teal); }
+.toast-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  background: var(--aman-grad);
+  transform: scaleX(1);
+}
+.toast.toast-error .toast-bar { background: var(--aman-grad-red); }
+.toast.toast-warn .toast-bar { background: var(--aman-grad-amber); }
+.toast.toast-info .toast-bar { background: var(--aman-grad-indigo); }
+.toast.leaving { animation: amanToastOut 0.32s ease forwards; }
+@keyframes amanToastIn {
+  from { opacity: 0; transform: translateX(120%) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes amanToastOut {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(120%) scale(0.95); }
+}
+
+/* ---------- Confirm dialog ---------- */
+.dlg-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 290;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s;
+}
+.dlg-backdrop.active { opacity: 1; visibility: visible; }
+.dlg {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  z-index: 291;
+  width: min(400px, 92vw);
+  background: var(--aman-surface);
+  border: 1px solid var(--aman-border);
+  border-radius: 22px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: var(--aman-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.dlg.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+.dlg-logo-wrap {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  padding: 2px;
+  border-radius: 16px;
+  background: var(--aman-grad);
+  animation: amanPop 0.4s ease;
+}
+.dlg.warn .dlg-logo-wrap { background: var(--aman-grad-amber); }
+.dlg.error .dlg-logo-wrap { background: var(--aman-grad-red); }
+.dlg.info .dlg-logo-wrap { background: var(--aman-grad-indigo); }
+.dlg-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  display: block;
+  background: var(--aman-surface2);
+}
+@keyframes amanPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.dlg-title {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--aman-text);
+  background: var(--aman-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dlg.warn .dlg-title { background: var(--aman-grad-amber); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.dlg.error .dlg-title { background: var(--aman-grad-red); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.dlg.info .dlg-title { background: var(--aman-grad-indigo); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.dlg-msg { color: var(--aman-text2); font-size: 14px; line-height: 1.6; margin-bottom: 22px; }
+.dlg-actions { display: flex; gap: 12px; }
+.dlg-actions .btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.dlg-actions .btn-primary {
+  background: var(--aman-grad);
+  color: #1a1a1a;
+  box-shadow: 0 10px 26px rgba(245, 201, 93, 0.25);
+}
+.dlg-actions .btn-primary:hover { transform: translateY(-2px); }
+.dlg-actions .btn-ghost {
+  background: transparent;
+  color: var(--aman-text2);
+  border: 1px solid var(--aman-border);
+}
+.dlg-actions .btn-ghost:hover { border-color: var(--aman-teal); color: var(--aman-teal); }
+
+@media (max-width: 640px) {
+  .toast-wrap { top: 12px; right: 50%; transform: translateX(50%); width: calc(100vw - 24px); }
+  .toast { animation-name: amanToastInMobile; }
+  .toast.leaving { animation-name: amanToastOutMobile; }
+  @keyframes amanToastInMobile {
+    from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes amanToastOutMobile {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  }
+}

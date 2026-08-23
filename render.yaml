@@ -1,0 +1,120 @@
+# Render Blueprint for Aman Pharma v1.3
+# Deploy: push this repo to GitHub, then "New +" > "Blueprint" in the Render dashboard.
+# NOTE: On the free plan there is no persistent disk — SQLite (store.db) is wiped on
+# every deploy/restart. Set DATABASE_URL to a Render Postgres instance for persistence.
+
+services:
+  - type: web
+    name: aman-pharma-new
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd backend && npm ci --omit=dev
+    startCommand: cd backend && node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+
+      # --- Admin account (set real values in the Render dashboard, never commit them) ---
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # --- Sessions / secrets ---
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+
+      # --- Database: leave empty for local SQLite, or point at Render Postgres ---
+      - key: DATABASE_URL
+        sync: false
+
+      # --- CORS ---
+      - key: CORS_ORIGIN
+        value: https://aman-pharma-new.onrender.com,http://localhost:3001
+
+      # --- Telebirr payment gateway ---
+      - key: TB_FABRIC_APP_ID
+        sync: false
+      - key: TB_APP_SECRET
+        sync: false
+      - key: TB_MERCHANT_ID
+        sync: false
+      - key: TB_MERCHANT_CODE
+        sync: false
+      - key: TB_PRIVATE_KEY_PATH
+        value: ./telebirr-private.pem
+      - key: TB_PUBLIC_KEY
+        sync: false
+      - key: TB_BASE_URL
+        value: https://openapi.telebirr.com
+      - key: TB_WEB_BASE_URL
+        value: https://web.telebirr.com/wap/cashier/index
+      - key: TB_NOTIFY_URL
+        value: https://aman-pharma-new.onrender.com/api/payments/telebirr/callback
+      - key: TB_RETURN_URL
+        value: https://aman-pharma-new.onrender.com/store.html?payment=done
+      - key: TB_PAYEE_PHONE
+        sync: false
+
+      # --- CBE Birr payment gateway (optional) ---
+      - key: CBE_CLIENT_ID
+        sync: false
+      - key: CBE_CLIENT_SECRET
+        sync: false
+      - key: CBE_MERCHANT_ID
+        sync: false
+      - key: CBE_MERCHANT_NAME
+        value: Aman Pharma
+      - key: CBE_PUBLIC_KEY
+        sync: false
+      - key: CBE_BASE_URL
+        value: https://cbe-gateway.cbe.com.et
+      - key: CBE_NOTIFY_URL
+        value: https://aman-pharma-new.onrender.com/api/payments/cbe-birr/callback
+      - key: CBE_RETURN_URL
+        value: https://aman-pharma-new.onrender.com/store.html?payment=done
+
+      # --- Icecat product content API ---
+      - key: ICECAT_USERNAME
+        sync: false
+      - key: ICECAT_APP_KEY
+        sync: false
+
+      # --- Email (contact form) ---
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        value: noreply@amanpharma.com
+      - key: CONTACT_TO
+        value: wubshetbezu@gmail.com
+
+      # --- SMS notifications (Africa's Talking) ---
+      - key: SMS_PROVIDER
+        value: mock
+      - key: AT_USERNAME
+        sync: false
+      - key: AT_API_KEY
+        sync: false
+      - key: AT_FROM
+        value: AMANPHARMA
+      - key: SMS_NOTIFY_PHONE
+        value: "+251911309608"
+
+      # --- Misc ---
+      - key: COMMISSION_PHONE
+        value: "251960909494"

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/jpeg" href="assets/aammaann.jpg">
+<title>Aman Pharma - Sign In</title>
+<style>
+  @font-face {
+    font-family: 'Gondens';
+    src: url('assets/Gondens-DEMO.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  :root {
+    --bg: #fafafa;
+    --bg-2: #f2f2f2;
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --border: #e0e0e0;
+    --border-strong: #c9c9c9;
+    --text: #1a1a1a;
+    --text-2: #555555;
+    --text-3: #777777;
+    --accent: #F5C95D;
+    --accent-2: #d4a83a;
+    --danger: #f87171;
+    --success: #F5C95D;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 16px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(700px 420px at 20% 0%, rgba(245, 201, 93, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 85% 100%, rgba(245, 201, 93, 0.12), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(224, 224, 224, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(224, 224, 224, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9), transparent 75%);
+    pointer-events: none;
+  }
+
+  h1, h2, h3 { font-family: 'Gondens', 'Segoe UI', sans-serif; font-weight: 400; letter-spacing: 0.5px; }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  .signin-card {
+    width: 460px;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 38px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .signin-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), #d4a83a, var(--accent-2));
+  }
+
+  .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .logo img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
+  .logo .word { font-family: 'Gondens', sans-serif; font-size: 24px; letter-spacing: 1px; }
+  .logo .word em { font-style: normal; color: var(--accent); }
+
+  .badge {
+    display: inline-block;
+    margin: 0 auto 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(245, 201, 93, 0.1);
+    border: 1px solid rgba(245, 201, 93, 0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .center { text-align: center; }
+  .signin-card h2 { font-size: 30px; margin-bottom: 8px; }
+  .sub { color: var(--text-3); font-size: 14.5px; margin-bottom: 24px; }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 201, 93, 0.15); }
+  .field-hint { color: var(--text-3); font-size: 12.5px; }
+
+  .signin-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #d4a83a);
+    color: #1a1a1a;
+    font-size: 15px;
+    font-weight: 800;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    box-shadow: 0 12px 30px rgba(245, 201, 93, 0.25);
+  }
+  .signin-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .signin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    display: none;
+    border: 3px solid rgba(26, 26, 26, 0.3);
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--text-3);
+    font-size: 13.5px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .back-link:hover { color: var(--accent); }
+
+  .file-upload {
+    position: relative;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 26px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .file-upload:hover, .file-upload.dragover { border-color: var(--accent); background: rgba(245, 201, 93, 0.05); }
+  .file-upload input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .file-upload .upload-icon { font-size: 34px; margin-bottom: 8px; }
+  .upload-text { color: var(--text-2); font-size: 14px; }
+  .upload-text b { color: var(--accent); }
+  .file-upload.has-file { border-style: solid; border-color: var(--success); }
+  .file-upload.has-file .upload-icon { display: none; }
+  .file-upload.has-file .upload-text { display: none; }
+  .file-upload #fileName {
+    color: var(--success);
+    font-size: 14px;
+    font-weight: 600;
+    word-break: break-all;
+    display: none;
+  }
+  .file-upload.has-file #fileName { display: block; }
+
+  .err, .success {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .err { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: #ef4444; }
+  .success { background: rgba(245, 201, 93, 0.12); border: 1px solid rgba(245, 201, 93, 0.35); color: #a8862a; }
+
+  .status-box { text-align: center; padding: 10px 0; }
+  .status-box .status-icon { font-size: 52px; margin-bottom: 12px; }
+  .status-box h2 { font-size: 26px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+  <div class="signin-card">
+    <div class="logo">
+      <img src="assets/aammaann.jpg" alt="Aman Pharma">
+      <span class="word">Aman<em>Pharma</em></span>
+    </div>
+
+    <div class="center">
+      <span class="badge">Customer Sign In</span>
+      <h2>Welcome</h2>
+      <p class="sub">Enter your details and upload your EFDA license to access the store.</p>
+    </div>
+
+    <!-- Step 1: Email -->
+    <div class="step active" id="stepEmail">
+      <form class="form" id="emailForm" novalidate>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+          <span class="field-hint">Enter your email to get started</span>
+        </div>
+        <button type="submit" class="signin-btn" id="emailBtn">
+          <span id="emailBtnText">Continue</span>
+          <span class="spinner" id="emailBtnSpinner"></span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Step 2: Signup -->
+    <div class="step" id="stepSignup">
+      <form class="form" id="signupForm" novalidate>
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+251 9X XXX XXXX">
+          <span class="field-hint">Your contact number</span>
+        </div>
+        <div class="field">
+          <label>EFDA License File</label>
+          <div class="file-upload" id="fileUpload">
+            <div class="upload-icon">&#128196;</div>
+            <p class="upload-text">Drop your EFDA license here or <b>browse</b></p>
+            <div id="fileName"></div>
+            <input type="file" id="efdaLicense" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+          </div>
+          <span class="field-hint">Accepted: JPG, PNG, GIF, WebP, PDF (max 5MB)</span>
+        </div>
+        <button type="submit" class="signin-btn" id="signupBtn">
+          <span id="signupBtnText">Submit for Approval</span>
+          <span class="spinner" id="signupBtnSpinner"></span>
+        </button>
+        <a class="back-link" onclick="resetToStep1()">&larr; Use a different email</a>
+      </form>
+    </div>
+
+    <!-- Step 3: Status -->
+    <div class="step" id="stepMessage">
+      <div class="status-box">
+        <div class="status-icon" id="statusIcon"></div>
+        <h2 id="statusTitle"></h2>
+        <p class="sub" id="statusMessage"></p>
+      </div>
+      <a class="back-link" onclick="resetToStep1()">&larr; Use a different email</a>
+    </div>
+
+    <div class="err" id="errorMsg"></div>
+    <div class="success" id="successMsg"></div>
+    <a href="store.html" class="back-link" id="storeLink" style="display:none">&larr; Back to Store</a>
+  </div>
+
+<script>
+    if (location.protocol === 'file:') {
+      document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:sans-serif"><p>Please open through the server: <code>http://localhost:3001/signin.html</code></p></div>';
+      throw new Error('Must be served via HTTP');
+    }
+
+    const API = '/api';
+    const errorEl = document.getElementById('errorMsg');
+    const successEl = document.getElementById('successMsg');
+    let approvalPollTimer = null;
+    let pendingEmail = null;
+    try {
+      const signinChannel = new BroadcastChannel('aman_auth');
+      signinChannel.addEventListener('message', async (e) => {
+        if (e.data.type === 'user-approved' && pendingEmail) {
+          if (approvalPollTimer) { clearInterval(approvalPollTimer); approvalPollTimer = null; }
+          try {
+            const loginRes = await fetch(API + '/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: pendingEmail })
+            });
+            const loginData = await loginRes.json();
+            if (loginData.success) {
+              localStorage.setItem('amanLoginTimestamp', String(Date.now()));
+              localStorage.setItem('amanUser', JSON.stringify(loginData.user));
+              window.location.href = 'store.html';
+            }
+          } catch (_) {}
+        }
+      });
+    } catch (_) {}
+
+    function startApprovalPoll(email) {
+      if (approvalPollTimer) clearInterval(approvalPollTimer);
+      approvalPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(API + '/auth/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (data.status === 'approved') {
+            clearInterval(approvalPollTimer);
+            approvalPollTimer = null;
+            const loginRes = await fetch(API + '/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email })
+            });
+            const loginData = await loginRes.json();
+            if (loginData.success) {
+              localStorage.setItem('amanLoginTimestamp', String(Date.now()));
+              localStorage.setItem('amanUser', JSON.stringify(loginData.user));
+              window.location.href = 'store.html';
+            }
+          } else if (data.status === 'rejected') {
+            clearInterval(approvalPollTimer);
+            approvalPollTimer = null;
+            showStep('stepMessage');
+            document.getElementById('statusIcon').textContent = '\u274C';
+            document.getElementById('statusTitle').textContent = 'Account Rejected';
+            document.getElementById('statusMessage').textContent = 'Your account has been rejected. Please contact support for more information.';
+          }
+        } catch (e) {
+          // silently retry on next poll
+        }
+      }, 2000);
+    }
+
+    function showStep(id) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function resetToStep1() {
+      if (approvalPollTimer) { clearInterval(approvalPollTimer); approvalPollTimer = null; }
+      document.getElementById('email').value = '';
+      showStep('stepEmail');
+      document.getElementById('storeLink').style.display = 'none';
+    }
+
+    // File upload UI
+    const fileInput = document.getElementById('efdaLicense');
+    const fileUpload = document.getElementById('fileUpload');
+    const fileName = document.getElementById('fileName');
+    let droppedFile = null;
+
+    fileInput.addEventListener('change', () => {
+      droppedFile = null;
+      if (fileInput.files.length) {
+        fileUpload.classList.add('has-file');
+        fileName.textContent = fileInput.files[0].name;
+      } else {
+        fileUpload.classList.remove('has-file');
+      }
+    });
+
+    fileUpload.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUpload.classList.add('dragover');
+    });
+
+    fileUpload.addEventListener('dragleave', () => {
+      fileUpload.classList.remove('dragover');
+    });
+
+    fileUpload.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUpload.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        droppedFile = e.dataTransfer.files[0];
+        fileUpload.classList.add('has-file');
+        fileName.textContent = droppedFile.name;
+      }
+    });
+
+    // Step 1: Email check
+    document.getElementById('emailForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const btn = document.getElementById('emailBtn');
+      const btnText = document.getElementById('emailBtnText');
+      const btnSpinner = document.getElementById('emailBtnSpinner');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      if (!email) {
+        errorEl.textContent = 'Please enter your email';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'block';
+
+      try {
+        const res = await fetch(API + '/auth/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        if (!data.exists) {
+          // New user — show signup form
+          document.getElementById('email').dataset.email = email;
+          showStep('stepSignup');
+        } else if (data.status === 'pending') {
+          showStep('stepMessage');
+          document.getElementById('statusIcon').textContent = '\u23F3';
+          document.getElementById('statusTitle').textContent = 'Pending Approval';
+          document.getElementById('statusMessage').textContent = 'Your account is pending admin approval. Please wait — we\'ll auto-detect when you\'re approved.';
+          pendingEmail = email;
+          startApprovalPoll(email);
+        } else if (data.status === 'approved') {
+          // Already approved — log them in
+          const loginRes = await fetch(API + '/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const loginData = await loginRes.json();
+          if (loginData.success) {
+            localStorage.setItem('amanLoginTimestamp', String(Date.now()));
+            localStorage.setItem('amanUser', JSON.stringify(loginData.user));
+            window.location.href = 'store.html';
+          } else {
+            throw new Error(loginData.error || 'Login failed');
+          }
+        } else if (data.status === 'rejected') {
+          showStep('stepMessage');
+          document.getElementById('statusIcon').textContent = '\u274C';
+          document.getElementById('statusTitle').textContent = 'Account Rejected';
+          document.getElementById('statusMessage').textContent = 'Your account has been rejected. Please contact support for more information.';
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = 'block';
+      }
+
+      btn.disabled = false;
+      btnText.style.display = 'inline';
+      btnSpinner.style.display = 'none';
+    });
+
+    // Step 2: Sign up form submit
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const file = fileInput.files[0] || droppedFile;
+      const btn = document.getElementById('signupBtn');
+      const btnText = document.getElementById('signupBtnText');
+      const btnSpinner = document.getElementById('signupBtnSpinner');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      if (!email || !phone || !file) {
+        errorEl.textContent = 'All fields are required';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'block';
+
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('efda_license', file);
+
+        const res = await fetch(API + '/auth/signin', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Sign in failed');
+        }
+
+        showStep('stepMessage');
+        document.getElementById('statusIcon').textContent = '\u23F3';
+        document.getElementById('statusTitle').textContent = 'Submitted for Approval';
+        document.getElementById('statusMessage').textContent = 'Your sign-up request has been submitted. We\'ll auto-detect when an admin approves your account.';
+        pendingEmail = email;
+        startApprovalPoll(email);
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = 'block';
+        btn.disabled = false;
+        btnText.style.display = 'inline';
+        btnSpinner.style.display = 'none';
+      }
+    });
+  
+</script>
+</body>
+</html>

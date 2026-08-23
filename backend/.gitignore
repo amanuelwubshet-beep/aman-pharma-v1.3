@@ -1,0 +1,9 @@
+node_modules/
+.env
+store.db
+*.db
+*.db-shm
+*.db-wal
+*.pem
+backups/
+config/cnet.json

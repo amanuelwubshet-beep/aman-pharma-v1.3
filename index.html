@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/jpeg" href="assets/aammaann.jpg">
+<title>Aman Pharma - Trusted Medical Supplier &amp; Wholesaler</title>
+<style>
+  @font-face {
+    font-family: 'Gondens';
+    src: url('assets/Gondens-DEMO.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  :root {
+    --bg: #fafafa;
+    --bg-2: #f2f2f2;
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --border: #e0e0e0;
+    --border-strong: #c9c9c9;
+    --text: #1a1a1a;
+    --text-2: #555555;
+    --text-3: #777777;
+    --accent: #F5C95D;
+    --accent-2: #d4a83a;
+    --accent-3: #d4a83a;
+    --danger: #f87171;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+    --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(245, 201, 93, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 90% 8%, rgba(245, 201, 93, 0.10), transparent 60%),
+      radial-gradient(1000px 700px at 50% 120%, rgba(212, 168, 58, 0.12), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(224, 224, 224, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(224, 224, 224, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9), transparent 75%);
+    pointer-events: none;
+  }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  h1, h2, h3 { font-family: 'Gondens', 'Segoe UI', sans-serif; font-weight: 400; letter-spacing: 0.5px; line-height: 1.15; }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .navbar .nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+  .logo img { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; box-shadow: var(--shadow-sm); }
+  .logo .word { font-family: 'Gondens', sans-serif; font-size: 22px; letter-spacing: 1px; }
+  .logo .word em { font-style: normal; color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--text-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), #d4a83a);
+    color: #1a1a1a;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 10px 30px rgba(245, 201, 93, 0.25);
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(245, 201, 93, 0.35); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 170px 0 90px; position: relative; }
+  .hero .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(245, 201, 93, 0.08);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .hero h1 { font-size: clamp(40px, 5.2vw, 66px); margin: 22px 0 20px; }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--accent), #d4a83a, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead { color: var(--text-2); font-size: 18px; max-width: 520px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #d4a83a); color: #1a1a1a; box-shadow: 0 14px 36px rgba(245, 201, 93, 0.3); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 52px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card .num { font-family: 'Gondens', sans-serif; font-size: 32px; color: var(--accent); }
+  .stat-card .lbl { color: var(--text-3); font-size: 13px; }
+
+  .hero-visual { position: relative; }
+  .hero-visual .orb {
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(245, 201, 93, 0.35), transparent 55%),
+      radial-gradient(circle at 75% 70%, rgba(245, 201, 93, 0.28), transparent 55%),
+      linear-gradient(160deg, #ffffff, #f2f2f2);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 34px;
+    transform: perspective(1200px) rotateY(-8deg);
+    transition: transform 0.3s;
+  }
+  .hero-visual .orb:hover { transform: perspective(1200px) rotateY(-2deg); }
+  .orb .orb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .orb .orb-head .pulse { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 13px; font-weight: 600; }
+  .orb .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(245, 201, 93, 0.6); animation: pulse 1.8s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(245, 201, 93, 0.55); }
+    70% { box-shadow: 0 0 0 12px rgba(245, 201, 93, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 201, 93, 0); }
+  }
+  .orb .orb-title { font-family: 'Gondens', sans-serif; font-size: 30px; margin-bottom: 8px; }
+  .orb .orb-sub { color: var(--text-3); font-size: 14px; }
+  .orb .orb-list { margin: 24px 0; display: grid; gap: 14px; }
+  .orb-item { display: flex; gap: 12px; align-items: flex-start; }
+  .orb-item .ic {
+    flex: 0 0 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: rgba(245, 201, 93, 0.12);
+    border: 1px solid rgba(245, 201, 93, 0.25);
+    font-size: 18px;
+  }
+  .orb-item p { color: var(--text-2); font-size: 14px; }
+  .orb-item b { color: var(--text); }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 96px 0; }
+  .section-title { font-size: clamp(30px, 3.6vw, 44px); margin-bottom: 10px; }
+  .section-title .grad { background: linear-gradient(120deg, var(--accent), var(--accent-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .section-subtitle { color: var(--text-3); font-size: 16px; max-width: 640px; }
+  .center { text-align: center; }
+  .center .section-subtitle { margin: 0 auto; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.active { opacity: 1; transform: translateY(0); }
+
+  /* About */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 52px; }
+  .about-text h3 { font-size: 28px; margin-bottom: 16px; }
+  .about-text p { color: var(--text-2); margin-bottom: 14px; }
+  .about-text ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
+  .about-text li { display: flex; gap: 12px; color: var(--text-2); font-size: 15px; }
+  .about-text li b { color: var(--text); }
+  .about-text li .ck { color: var(--accent); }
+  .about-visual {
+    border-radius: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 30px;
+    box-shadow: var(--shadow);
+  }
+  .about-visual .big { font-family: 'Gondens', sans-serif; font-size: 42px; color: var(--accent); }
+  .about-visual .bar { height: 10px; border-radius: 999px; background: rgba(224, 224, 224, 0.15); margin: 10px 0 22px; overflow: hidden; }
+  .about-visual .bar span { display: block; height: 100%; width: 92%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .about-visual .row { display: flex; justify-content: space-between; color: var(--text-2); font-size: 14px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .about-visual .row b { color: var(--text); }
+
+  /* Cards grid (services) */
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 52px; }
+  .card-3d {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+    transform-style: preserve-3d;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .card-3d:hover { border-color: rgba(245, 201, 93, 0.4); box-shadow: var(--shadow); }
+  .card-3d .card-ic {
+    width: 52px; height: 52px;
+    display: grid; place-items: center;
+    border-radius: 14px;
+    font-size: 24px;
+    margin-bottom: 18px;
+    background: rgba(245, 201, 93, 0.12);
+    border: 1px solid rgba(245, 201, 93, 0.25);
+  }
+  .card-3d h4 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+  .card-3d p { color: var(--text-2); font-size: 14px; }
+
+  /* Features */
+  .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 52px; }
+  .feature-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    text-align: center;
+  }
+  .feature-item .fi-ic {
+    width: 54px; height: 54px;
+    margin: 0 auto 14px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: 24px;
+    background: rgba(245, 201, 93, 0.12);
+    border: 1px solid rgba(245, 201, 93, 0.3);
+  }
+  .feature-item h4 { font-size: 18px; margin-bottom: 6px; }
+  .feature-item p { color: var(--text-3); font-size: 13.5px; }
+
+  /* Video */
+  .video-wrap { max-width: 860px; margin: 0 auto; }
+  .video-card {
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .video-card video { width: 100%; display: block; }
+
+  /* Contact */
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 40px;
+    margin-top: 52px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: var(--shadow);
+  }
+  .contact-info h3 { font-size: 26px; margin-bottom: 18px; }
+  .contact-info .ci { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; }
+  .contact-info .ci .ci-ic {
+    flex: 0 0 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    background: rgba(212, 168, 58, 0.12);
+    border: 1px solid rgba(212, 168, 58, 0.28);
+    font-size: 17px;
+  }
+  .contact-info .ci b { display: block; color: var(--text); font-size: 14px; }
+  .contact-info .ci span { color: var(--text-2); font-size: 14px; }
+  .contact-form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245, 201, 93, 0.15);
+  }
+  .btn-block { width: 100%; }
+
+  /* Store CTA */
+  .cta-banner {
+    border-radius: 26px;
+    padding: 54px 40px;
+    text-align: center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245, 201, 93, 0.22), transparent 55%),
+      radial-gradient(circle at 85% 80%, rgba(245, 201, 93, 0.18), transparent 55%),
+      linear-gradient(160deg, #ffffff, #f2f2f2);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .cta-banner h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 12px; }
+  .cta-banner p { color: var(--text-2); max-width: 560px; margin: 0 auto 26px; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 34px 0; margin-top: 20px; }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; text-align: center; }
+  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+  .badge-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  footer p { color: var(--text-3); font-size: 13.5px; }
+
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.16;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    10% { opacity: 0.16; }
+    90% { opacity: 0.16; }
+    100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+  }
+
+  @media (max-width: 920px) {
+    .hero-grid, .about-grid, .contact-wrapper { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .hero { padding-top: 130px; }
+    .hero-stats { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .cards-grid, .features-grid { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .contact-wrapper { padding: 26px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/notify.css">
+<script src="assets/notify.js"></script>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="logo">
+        <img src="assets/aammaann.jpg" alt="Aman Pharma">
+        <span class="word">Aman<em>Pharma</em></span>
+      </a>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#features">Why Us</a>
+        <a href="#contact">Contact</a>
+        <a class="nav-cta" href="store.html">Visit Store &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">&#9679;&nbsp; EFDA Licensed Wholesaler</span>
+            <h1>Your Trusted <span class="grad">Medical Supply</span> Partner</h1>
+            <p class="lead">We deliver high-quality pharmaceutical products and medical supplies at wholesale prices across the nation, ensuring healthcare never stops.</p>
+            <div class="hero-actions">
+              <a href="store.html" class="btn btn-primary">Explore the Store &rarr;</a>
+              <a href="#contact" class="btn btn-ghost">Talk to Us</a>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-card"><div class="num">500+</div><div class="lbl">Products</div></div>
+              <div class="stat-card"><div class="num">200+</div><div class="lbl">Trusted Clients</div></div>
+              <div class="stat-card"><div class="num">50+</div><div class="lbl">Cities Served</div></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="orb">
+              <div class="orb-head">
+                <span class="pulse"><span class="pulse-dot"></span> Inventory Live</span>
+                <span style="color:var(--text-3);font-size:12px;">24/7</span>
+              </div>
+              <div class="orb-title">Pharma, Delivered.</div>
+              <div class="orb-sub">Wholesale pricing with cold-chain logistics.</div>
+              <div class="orb-list">
+                <div class="orb-item"><span class="ic">&#129717;</span><p><b>100% Authentic</b> — sourced from licensed distributors.</p></div>
+                <div class="orb-item"><span class="ic">&#128666;</span><p><b>Fast Nationwide Delivery</b> — Ethiopia wide.</p></div>
+                <div class="orb-item"><span class="ic">&#128176;</span><p><b>Wholesale Pricing</b> — built for pharmacies &amp; clinics.</p></div>
+                <div class="orb-item"><span class="ic">&#128274;</span><p><b>Regulatory Compliance</b> — EFDA certified.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="center reveal">
+          <span class="eyebrow">About Us</span>
+          <h2 class="section-title">Built Around <span class="grad">Reliability</span></h2>
+          <p class="section-subtitle">Aman Pharma keeps pharmacies, clinics, and hospitals stocked with genuine medical essentials.</p>
+        </div>
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <h3>Who We Are</h3>
+            <p>Aman Pharma is a trusted medical supplier and wholesaler headquartered in Hawassa, serving healthcare providers across Ethiopia. We bridge the gap between manufacturers and the clinics, pharmacies, and hospitals that need dependable supply lines.</p>
+            <p>From daily consumables to advanced equipment, our catalog is curated for quality and compliance — backed by fast logistics and responsive support.</p>
+            <ul>
+              <li><span class="ck">&#10003;</span> <span><b>Licensed &amp; regulated</b> by the Ethiopian Food and Drug Authority.</span></li>
+              <li><span class="ck">&#10003;</span> <span><b>Dedicated account managers</b> for wholesale clients.</span></li>
+              <li><span class="ck">&#10003;</span> <span><b>Transparent pricing</b> and easy bulk ordering.</span></li>
+            </ul>
+          </div>
+          <div class="about-visual reveal">
+            <div class="big">Delivery on time</div>
+            <div class="bar"><span></span></div>
+            <div class="row"><span>Pharmacy supplies</span><b>&#10003;</b></div>
+            <div class="row"><span>Cold-chain logistics</span><b>&#10003;</b></div>
+            <div class="row"><span>Emergency stock</span><b>&#10003;</b></div>
+            <div class="row"><span>Equipment servicing</span><b>&#10003;</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services" style="background:linear-gradient(180deg, rgba(245, 201, 93, 0.03), transparent);">
+      <div class="container">
+        <div class="center reveal">
+          <span class="eyebrow">What We Supply</span>
+          <h2 class="section-title">Products &amp; <span class="grad">Services</span></h2>
+          <p class="section-subtitle">A complete range for modern healthcare operations.</p>
+        </div>
+        <div class="cards-grid">
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#128137;</div>
+            <h4>Pharmaceutical Supply</h4>
+            <p>Genuine medicines sourced through compliant distribution channels.</p>
+          </div>
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#129529;</div>
+            <h4>Surgical Instruments</h4>
+            <p>Precision tools and sterile sets for clinics and operating rooms.</p>
+          </div>
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#129518;</div>
+            <h4>Medical Equipment</h4>
+            <p>Diagnostic and monitoring equipment from verified manufacturers.</p>
+          </div>
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#128230;</div>
+            <h4>Wholesale Distribution</h4>
+            <p>Volume pricing and scheduled restocking for partner pharmacies.</p>
+          </div>
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#10052;&#65039;</div>
+            <h4>Cold Chain Logistics</h4>
+            <p>Temperature-controlled transport for heat-sensitive products.</p>
+          </div>
+          <div class="card-3d reveal" data-tilt>
+            <div class="card-ic">&#128680;</div>
+            <h4>Emergency Supply</h4>
+            <p>Rapid response ordering when your stock runs low.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="center reveal">
+          <span class="eyebrow">Why Choose Us</span>
+          <h2 class="section-title">The <span class="grad">Aman</span> Difference</h2>
+          <p class="section-subtitle">Four reasons healthcare providers rely on us every day.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-item reveal">
+            <div class="fi-ic">&#9989;</div>
+            <h4>100% Authentic Products</h4>
+            <p>Every item is verified against its source and batch documentation.</p>
+          </div>
+          <div class="feature-item reveal">
+            <div class="fi-ic">&#128666;</div>
+            <h4>Pan-India Delivery</h4>
+            <p>Nationwide logistics network covering every region of Ethiopia.</p>
+          </div>
+          <div class="feature-item reveal">
+            <div class="fi-ic">&#128176;</div>
+            <h4>Competitive Pricing</h4>
+            <p>Wholesale margins that help your business grow.</p>
+          </div>
+          <div class="feature-item reveal">
+            <div class="fi-ic">&#128737;&#65039;</div>
+            <h4>Regulatory Compliance</h4>
+            <p>Fully licensed and up to date with EFDA requirements.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="video-wrap reveal">
+          <div class="video-card">
+            <video src="assets/medicine-animation.mp4" autoplay loop muted playsinline></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="center reveal">
+          <span class="eyebrow">Get In Touch</span>
+          <h2 class="section-title">Contact <span class="grad">Aman Pharma</span></h2>
+          <p class="section-subtitle">Questions about orders, pricing, or partnerships? Send us a message.</p>
+        </div>
+        <div class="contact-wrapper reveal">
+          <div class="contact-info">
+            <h3>Contact Information</h3>
+            <div class="ci"><span class="ci-ic">&#128205;</span><div><b>Address</b><span>Mobil, Piassa, Hawassa, Sidama, Ethiopia</span></div></div>
+            <div class="ci"><span class="ci-ic">&#128222;</span><div><b>Phone</b><span>+251 91 130 9608</span></div></div>
+            <div class="ci"><span class="ci-ic">&#128231;</span><div><b>Email</b><span>wubshetbezu@gmail.com</span></div></div>
+            <div class="ci"><span class="ci-ic">&#128336;</span><div><b>Hours</b><span>Mon - Sat: 9:00 AM - 7:00 PM</span></div></div>
+          </div>
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="field">
+              <label for="contactName">Full Name</label>
+              <input type="text" id="contactName" required placeholder="Your name">
+            </div>
+            <div class="field">
+              <label for="contactEmail">Email Address</label>
+              <input type="email" id="contactEmail" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="contactPhone">Phone (optional)</label>
+              <input type="text" id="contactPhone" placeholder="+251 ...">
+            </div>
+            <div class="field">
+              <label for="contactMessage">Message</label>
+              <textarea id="contactMessage" rows="5" required placeholder="How can we help?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="contactBtn">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <h2>Ready to stock your shelves?</h2>
+          <p>Browse the live catalog, order in minutes, and get your supplies moving.</p>
+          <a href="store.html" class="btn btn-primary">Open Medical Store &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-badges">
+        <span class="badge-chip">Product data by Open Icecat</span>
+        <span class="badge-chip">Telebirr Payment</span>
+        <span class="badge-chip">EFDA Licensed</span>
+      </div>
+      <p>&copy; 2026 Aman Pharma. All rights reserved. | Trusted Medical Supplier &amp; Wholesaler</p>
+    </div>
+  </footer>
+
+<script>
+    window.addEventListener('error', function(e) { console.error('💥 GLOBAL:', e.message, e.filename+':'+e.lineno); });
+
+    // ==================== PARTICLES ====================
+    (function initParticles() {
+      const c = document.getElementById('particles');
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.width = p.style.height = (Math.random() * 4 + 2) + 'px';
+        p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        c.appendChild(p);
+      }
+    })();
+
+    // ==================== SCROLL REVEAL ====================
+    document.querySelectorAll('.reveal').forEach(r => {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => e.isIntersecting && (e.target.classList.add('active'), obs.unobserve(e.target)));
+      }, { threshold: 0.1 });
+      obs.observe(r);
+    });
+
+    // ==================== 3D TILT ====================
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        card.style.setProperty('--mx', (x * 100) + '%');
+        card.style.setProperty('--my', (y * 100) + '%');
+        card.style.transform = `translateZ(30px) rotateX(${-(y-0.5)*8}deg) rotateY(${(x-0.5)*8}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateZ(0) rotateX(0) rotateY(0)';
+      });
+    });
+
+    // ==================== CONTACT FORM ====================
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('contactBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('contactName').value,
+            email: document.getElementById('contactEmail').value,
+            phone: document.getElementById('contactPhone').value,
+            message: document.getElementById('contactMessage').value
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          notify('Thank you! Your message has been sent. We will get back to you shortly.', { type: 'success', title: 'Message Sent' });
+          document.getElementById('contactForm').reset();
+        } else {
+          notify('Failed to send: ' + (data.error || 'Unknown error'), { type: 'error', title: 'Send Failed' });
+        }
+      } catch (err) {
+        notify('Network error. Please try again later.', { type: 'error', title: 'Network Error' });
+      }
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
+    });
+  
+</script>
+</body>
+</html>
