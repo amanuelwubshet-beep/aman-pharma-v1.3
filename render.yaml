@@ -1,10 +1,12 @@
-# ══════════════════════════════════════════════════════════
-#  Aman Pharma v1.3 — Render Blueprint (regenerated)
-#  Repo must be: amanuelwubshet-beep/aman-pharma-v1.3 @ main
-#  Deploy via: Render dashboard → New + → Blueprint
-# ══════════════════════════════════════════════════════════
-
-previewsEnabled: false
+# ═══════════════════════════════════════════════════════════════════
+#  Aman Pharma v1.3 — Render Blueprint (built for this repo)
+#  App layout:
+#    - Static frontend (index.html, store.html, admin.html, ...) at repo root
+#    - Node.js backend in  backend/  (entry: backend/server.js, port 3001)
+#    - The single web service serves both static files AND the /api backend.
+#  Deploy:  Render dashboard → New + → Blueprint → select this repo (main)
+#  SEE "Post-deploy setup" at the bottom of this file.
+# ═══════════════════════════════════════════════════════════════════
 
 services:
   - type: web
@@ -12,37 +14,48 @@ services:
     runtime: node
     region: oregon
     plan: free
+    healthCheckPath: /api/health
     buildCommand: cd backend && npm ci --omit=dev
     startCommand: cd backend && node server.js
-    healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      # --- Runtime ---
       - key: NODE_VERSION
         value: 20
       - key: NODE_ENV
         value: production
+      # Render injects PORT automatically on the free/standard plan; the
+      # backend already falls back to 3001 if PORT is unset.
+      - key: PORT
+        value: "3001"
 
-      # --- Admin account (fill in dashboard) ---
+      # --- Admin account (set in dashboard) ---
       - key: ADMIN_USERNAME
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
 
-      # --- Sessions / secrets ---
+      # --- Session / JWT secrets ---
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECRET
         generateValue: true
 
-      # --- Database: empty = local SQLite; set to Render Postgres for persistence ---
+      # --- Database ---
+      # Your existing Postgres (Neon/RDS/...) connection string. Without it the
+      # app falls back to the local backend/store.db, which lives on Render's
+      # EPHEMERAL disk and resets on every deploy.
       - key: DATABASE_URL
-        sync: false
+        value: postgresql://neondb_owner:npg_FEnZckUQq60z@ep-spring-darkness-ax2h5paj-pooler.c-4.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 
       # --- CORS ---
       - key: CORS_ORIGIN
         value: https://aman-pharma-v13.onrender.com,https://aman-pharma-new.onrender.com,http://localhost:3001
 
-      # --- Telebirr ---
+      # --- Telebirr (H5 Web Payment, Fabric Token) ---
+      # NOTE: backend/telebirr-private.pem is gitignored, so this file is NOT in
+      # the repo by default. Un-ignore it (or add it) so the flag exists in the
+      # clone, otherwise Telebirr signing fails on Render.
       - key: TB_FABRIC_APP_ID
         sync: false
       - key: TB_APP_SECRET
@@ -84,13 +97,13 @@ services:
       - key: CBE_RETURN_URL
         value: https://aman-pharma-v13.onrender.com/store.html?payment=done
 
-      # --- Icecat ---
+      # --- Open Icecat ---
       - key: ICECAT_USERNAME
         sync: false
       - key: ICECAT_APP_KEY
         sync: false
 
-      # --- Email ---
+      # --- SMTP email (contact form) ---
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
@@ -106,7 +119,7 @@ services:
       - key: CONTACT_TO
         value: wubshetbezu@gmail.com
 
-      # --- SMS (Africa's Talking) ---
+      # --- SMS (Africa's Talking; SMS_PROVIDER=mock disables it) ---
       - key: SMS_PROVIDER
         value: mock
       - key: AT_USERNAME
@@ -118,6 +131,37 @@ services:
       - key: SMS_NOTIFY_PHONE
         value: "+251911309608"
 
-      # --- Misc ---
+      # --- Telegram bot (auto-import products from channel) ---
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHANNEL_ID
+        sync: false
+
+      # --- CNET ERP (optional) ---
+      - key: CNET_API_URL
+        sync: false
+      - key: CNET_USERNAME
+        sync: false
+      - key: CNET_PASSWORD
+        sync: false
+      - key: CNET_COMPANY_ID
+        sync: false
+
+      # --- Commission ---
       - key: COMMISSION_PHONE
         value: "251960909494"
+
+# ═══════════════════════════════════════════════════════════════════
+#  POST-DEPLOY SETUP (do these once in the Render dashboard)
+#  1. Service → Environment → set these `sync:false` vars, then Deploy:
+#       DATABASE_URL, ADMIN_USERNAME, ADMIN_PASSWORD,
+#       TB_FABRIC_APP_ID, TB_APP_SECRET, TB_MERCHANT_ID, TB_MERCHANT_CODE,
+#       TB_PUBLIC_KEY, TB_PAYEE_PHONE,
+#       ICECAT_USERNAME, ICECAT_APP_KEY,
+#       SMTP_USER, SMTP_PASS,
+#       TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID
+#     (JWT_SECRET / COOKIE_SECRET are auto-generated; leave as-is.)
+#  2. Telebirr: commit backend/telebirr-private.pem OR provide it some other
+#     way in the clone — it is currently gitignored, so it won't deploy.
+#  3. First run seeds ~20 default products automatically.
+# ═══════════════════════════════════════════════════════════════════
