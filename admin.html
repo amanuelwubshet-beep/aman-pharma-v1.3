@@ -430,6 +430,7 @@
       <div class="nav-links">
         <a href="index.html" class="btn btn-ghost">Home</a>
         <a href="store.html" class="btn btn-ghost">Store</a>
+        <a href="news.html" class="btn btn-ghost">News</a>
       </div>
       <button class="hamburger" id="hamburger" aria-label="Menu">
         <span></span><span></span><span></span>
@@ -441,6 +442,7 @@
   <div class="nav-overlay" id="navOverlay">
     <a href="index.html">Home</a>
     <a href="store.html">Store</a>
+    <a href="news.html">News</a>
   </div>
 
   <div class="login-screen">
@@ -492,6 +494,7 @@
           <button data-tab="commissions" onclick="switchAdminTab('commissions')">Commissions</button>
           <button data-tab="telegram" onclick="switchAdminTab('telegram')">Telegram Products</button>
           <button data-tab="products" onclick="switchAdminTab('products')">Products</button>
+          <button data-tab="news" onclick="switchAdminTab('news')">News</button>
         </div>
 
         <div class="panel-section active" id="tabUsers">
@@ -654,6 +657,48 @@
             <button class="btn btn-primary" onclick="telegramRefreshPending()">&#8635; Refresh</button>
           </div>
           <div class="table-wrap" id="telegramPendingList"></div>
+        </div>
+
+        <div class="panel-section" id="tabNews">
+          <h3>News Management</h3>
+          <div class="admin-form">
+            <h4>Add News Post</h4>
+            <div class="field">
+              <label for="newsType">Type</label>
+              <select id="newsType" onchange="toggleNewsFields()">
+                <option value="article">Article</option>
+                <option value="photo">Photo</option>
+                <option value="video">Video</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newsTitle">Title</label>
+              <input type="text" id="newsTitle" placeholder="Post title">
+            </div>
+            <div class="field">
+              <label for="newsBody">Content</label>
+              <textarea id="newsBody" rows="4" placeholder="Article text / description"></textarea>
+            </div>
+            <div class="field" id="newsMediaField">
+              <label for="newsMedia">Photo / Video files <span style="color:var(--text-3);font-weight:400">(select one or more)</span></label>
+              <input type="file" id="newsMedia" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogg,.mov" multiple>
+            </div>
+            <div class="field" id="newsUrlField" style="display:none">
+              <label for="newsVideoUrl">Video URL (embed link)</label>
+              <input type="url" id="newsVideoUrl" placeholder="https://... or uploaded file" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="image-preview" id="newsPreview"><img alt="Preview"></div>
+            <button class="btn btn-primary" id="newsAddBtn" onclick="addNews()">Publish News</button>
+            <div class="status-msg" id="newsStatus"></div>
+          </div>
+          <div class="admin-form">
+            <h4>Published News</h4>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <button class="btn btn-primary" onclick="loadNews()">&#8635; Refresh</button>
+              <button class="btn btn-reject" onclick="deleteAllNews()">&#128465; Delete All News</button>
+            </div>
+            <div class="table-wrap" id="newsList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -825,6 +870,7 @@
       if (tab === 'products') loadManageProducts();
       if (tab === 'add') refreshKnownProductNames();
       if (tab === 'cnet') loadCnetSettings();
+      if (tab === 'news') loadNews();
     }
 
     async function importFromIcecat() {
@@ -1430,6 +1476,148 @@
       } catch (e) {
         btn.disabled = false; btn.textContent = 'Reject';
         notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
+      }
+    }
+
+    // ==================== NEWS ====================
+    function toggleNewsFields() {
+      const type = document.getElementById('newsType').value;
+      const mediaField = document.getElementById('newsMediaField');
+      const urlField = document.getElementById('newsUrlField');
+      if (type === 'video') {
+        mediaField.style.display = '';
+        urlField.style.display = '';
+      } else {
+        mediaField.style.display = '';
+        urlField.style.display = 'none';
+      }
+    }
+
+    document.getElementById('newsMedia').addEventListener('change', function() {
+      const preview = document.getElementById('newsPreview');
+      const files = this.files;
+      if (files && files.length) {
+        preview.style.display = 'block';
+        const isVideo = /video|\.mp4|\.webm|\.ogg|\.mov/i.test(files[0].type + files[0].name);
+        if (isVideo) {
+          preview.innerHTML = '<p style="padding:10px;font-size:13px;color:var(--text-2)">&#127909; ' + esc(files[0].name) + '</p>';
+          return;
+        }
+        preview.innerHTML = '<img alt="Preview">';
+        preview.querySelector('img').src = URL.createObjectURL(files[0]);
+      } else {
+        preview.style.display = 'none';
+        preview.innerHTML = '<img alt="Preview">';
+      }
+    });
+
+    function newsMediaList(item) {
+      const media = (item.media || '').split(',').filter(Boolean);
+      return media.map(m => {
+        const uploaded = m.indexOf('uploaded:') === 0;
+        const url = uploaded ? m.slice('uploaded:'.length) : m;
+        if (item.type === 'video' && uploaded) {
+          return '<a href="/uploads/' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#127909; video</a>';
+        }
+        if (item.type === 'video') {
+          return '<a href="' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#127909; link</a>';
+        }
+        return '<a href="' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#128444; view</a>';
+      }).join(' ');
+    }
+
+    async function loadNews() {
+      const container = document.getElementById('newsList');
+      container.innerHTML = '<p style="color:var(--text-muted)">Loading news...</p>';
+      try {
+        const data = await apiFetch('/news');
+        if (!data.length) {
+          container.innerHTML = '<p style="color:var(--text-muted)">No news yet. Add your first post above.</p>';
+          return;
+        }
+        container.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>ID</th><th>Type</th><th>Title</th><th>Media</th><th>Date</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              ${data.map(n => '<tr>' +
+                '<td>' + n.id + '</td>' +
+                '<td><span class="tag ' + esc(n.type) + '">' + esc(n.type) + '</span></td>' +
+                '<td><strong>' + esc(n.title) + '</strong></td>' +
+                '<td>' + newsMediaList(n) + '</td>' +
+                '<td style="font-size:12px">' + (n.created_at ? new Date(n.created_at).toLocaleDateString() : '-') + '</td>' +
+                '<td><button class="btn-reject" onclick="deleteNews(' + n.id + ', \'' + esc(n.title).replace(/'/g, "\\'") + '\')" style="padding:4px 12px;font-size:11px">Delete</button></td>' +
+              '</tr>').join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Error: ' + esc(e.message) + '</p>';
+      }
+    }
+
+    async function addNews() {
+      const type = document.getElementById('newsType').value;
+      const title = document.getElementById('newsTitle').value.trim();
+      const body = document.getElementById('newsBody').value.trim();
+      const videoUrl = document.getElementById('newsVideoUrl').value.trim();
+      const files = document.getElementById('newsMedia').files;
+      const status = document.getElementById('newsStatus');
+      const btn = document.getElementById('newsAddBtn');
+      if (!title) { status.className = 'status-msg error'; status.textContent = 'Title is required'; return; }
+      if (!files.length && !videoUrl) { status.className = 'status-msg error'; status.textContent = 'Please add a file or video URL'; return; }
+      btn.disabled = true; btn.textContent = 'Publishing...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        const fd = new FormData();
+        fd.append('type', type);
+        fd.append('title', title);
+        fd.append('body', body);
+        if (videoUrl) fd.append('videoUrl', videoUrl);
+        for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
+        const res = await fetch(API + '/news', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to publish news');
+        status.className = 'status-msg success';
+        status.textContent = 'News published!';
+        document.getElementById('newsTitle').value = '';
+        document.getElementById('newsBody').value = '';
+        document.getElementById('newsVideoUrl').value = '';
+        document.getElementById('newsMedia').value = '';
+        document.getElementById('newsPreview').style.display = 'none';
+        document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+        loadNews();
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Publish News';
+    }
+
+    async function deleteNews(id, title) {
+      if (!(await confirmDialog({ title: 'Delete News', message: 'Delete "' + title + '"? This cannot be undone.', iconClass: 'error', confirmLabel: 'Delete', cancelLabel: 'Cancel' }))) return;
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/news/' + id, { method: 'DELETE', headers: { 'x-admin-token': token || '' } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+        loadNews();
+      } catch (e) {
+        notify('Failed to delete: ' + e.message, { type: 'error', title: 'Delete Failed' });
+      }
+    }
+
+    async function deleteAllNews() {
+      if (!(await confirmDialog({ title: 'Delete All News', message: 'Delete ALL news posts? This cannot be undone!', iconClass: 'error', confirmLabel: 'Delete All', cancelLabel: 'Cancel' }))) return;
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/news', { method: 'DELETE', headers: { 'x-admin-token': token || '' } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+        notify('All news deleted.', { type: 'success', title: 'Done' });
+        loadNews();
+      } catch (e) {
+        notify('Failed to delete all news: ' + e.message, { type: 'error', title: 'Delete Failed' });
       }
     }
 

@@ -26,9 +26,10 @@ app.use(helmet({
       scriptSrcAttr: ["'self'", "'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "blob:", "https:"],
+      mediaSrc: ["'self'", "https:", "data:", "blob:"],
       fontSrc: ["'self'"],
       connectSrc: ["'self'", "https://openapi.telebirr.com"],
-      frameSrc: ["'none'"],
+      frameSrc: ["'self'", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://player.vimeo.com"],
       objectSrc: ["'none'"],
       reportUri: '/api/csp-violation',
     },
@@ -81,6 +82,7 @@ app.use('/api/cnet', adminRequired, require('./routes/cnet'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/contact', require('./routes/contact'));
 app.use('/api/telegram', require('./routes/telegram'));
+app.use('/api/news', require('./routes/news'));
 
 app.post('/api/csp-violation', (req, res) => {
   console.warn('CSP Violation:', req.body ? JSON.stringify(req.body) : '(empty body)');

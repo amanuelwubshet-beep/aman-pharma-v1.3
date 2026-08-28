@@ -226,6 +226,15 @@ async function doInit() {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
+  db.run(`CREATE TABLE IF NOT EXISTS news (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT DEFAULT '',
+    media TEXT DEFAULT '',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
   const productCount = db.exec(`SELECT COUNT(*) FROM products`);
   const count = productCount[0] && productCount[0].values[0] ? productCount[0].values[0][0] : 0;
   if (count === 0) {
