@@ -80,7 +80,7 @@
   /* ---------- Navbar ---------- */
   .navbar {
     position: fixed;
-    top: 42px; left: 0; right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 100;
     background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(14px);
@@ -120,7 +120,7 @@
   .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(245, 201, 93, 0.35); }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 212px 0 90px; position: relative; }
+  .hero { padding: 170px 0 90px; position: relative; }
   .hero .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
   .eyebrow {
     display: inline-flex;
@@ -431,7 +431,7 @@
     .features-grid { grid-template-columns: repeat(2, 1fr); }
     .news-grid { grid-template-columns: repeat(2, 1fr); }
     .nav-links { display: none; }
-    .hero { padding-top: 172px; }
+    .hero { padding-top: 130px; }
     .hero-stats { grid-template-columns: 1fr 1fr 1fr; }
   }
   @media (max-width: 560px) {
@@ -445,11 +445,6 @@
 </head>
 <body>
   <div class="particles" id="particles"></div>
-
-  <div class="top-promo" style="position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#111318,#1c2029);border-bottom:1px solid rgba(245,201,93,.3);padding:10px 20px;text-align:center;font-size:14px;color:#fff;z-index:200;">
-    This website is developed by <span style="color:var(--accent);font-weight:700;">Amex Technology</span> &nbsp;&bull;&nbsp;
-    <a href="https://amextech.onrender.com/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;text-decoration:underline;">https://amextech.onrender.com/</a>
-  </div>
 
   <nav class="navbar">
     <div class="nav-inner">
@@ -480,6 +475,10 @@
             <div class="hero-actions">
               <a href="store.html" class="btn btn-primary">Visit Store &rarr;</a>
               <a href="#contact" class="btn btn-ghost">Talk to Us</a>
+            </div>
+            <div class="dev-banner" style="margin-top:18px;border-radius:14px;padding:14px 18px;background:linear-gradient(135deg,#111318,#1c2029);border:1px solid rgba(245,201,93,.35);box-shadow:0 12px 28px rgba(0,0,0,.18);max-width:560px;text-align:center;">
+              <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#fff;">This website is developed by <span style="color:var(--accent);">Amex Technology</span></p>
+              <a href="https://amextech.onrender.com/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;text-decoration:underline;font-size:14px;">https://amextech.onrender.com/</a>
             </div>
             <div class="hero-stats">
               <div class="stat-card"><div class="num">500+</div><div class="lbl">Products</div></div>
