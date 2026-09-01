@@ -235,12 +235,6 @@ async function doInit() {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  const productCount = db.exec(`SELECT COUNT(*) FROM products`);
-  const count = productCount[0] && productCount[0].values[0] ? productCount[0].values[0][0] : 0;
-  if (count === 0) {
-    seedProducts(db);
-  }
-
   if (!loadedFromRemote) {
     saveNow();
   }
