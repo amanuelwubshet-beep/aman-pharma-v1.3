@@ -14,10 +14,10 @@
       --text: #1a1a1a;
       --text-secondary: #555555;
       --text-muted: #777777;
-      --green: #F5C95D;
-      --blue: #d4a83a;
-      --green-light: rgba(245, 201, 93, 0.1);
-      --blue-light: rgba(212, 168, 58, 0.1);
+      --green: #16a34a;
+      --blue: #2563eb;
+      --green-light: rgba(22, 163, 74, 0.1);
+      --blue-light: rgba(37, 99, 235, 0.1);
       --border: #e0e0e0;
       --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
       --card-hover-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
@@ -64,7 +64,7 @@
     .particle {
       position: absolute;
       width: 4px; height: 4px;
-      background: rgba(245, 201, 93, 0.3);
+      background: rgba(22, 163, 74, 0.3);
       border-radius: 50%;
       animation: float linear infinite;
     }
@@ -155,7 +155,7 @@
       padding: 8px 24px;
       border-radius: 50px;
       background: var(--green-light);
-      border: 1px solid rgba(245, 201, 93, 0.3);
+      border: 1px solid rgba(22, 163, 74, 0.3);
       color: var(--green);
       font-size: 13px;
       font-weight: 600;
@@ -209,12 +209,12 @@
     .btn-primary {
       background: linear-gradient(135deg, var(--green), var(--blue));
       color: #fff;
-      box-shadow: 0 8px 32px rgba(245, 201, 93, 0.3);
+      box-shadow: 0 8px 32px rgba(22, 163, 74, 0.3);
     }
 
     .btn-primary:hover {
       transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 12px 40px rgba(245, 201, 93, 0.5);
+      box-shadow: 0 12px 40px rgba(22, 163, 74, 0.5);
     }
 
     .btn-outline {
@@ -303,7 +303,7 @@
 
     .stat-card:hover {
       transform: translateZ(20px) rotateY(-5deg);
-      border-color: rgba(245, 201, 93, 0.3);
+      border-color: rgba(22, 163, 74, 0.3);
       background: var(--green-light);
     }
 
@@ -345,7 +345,7 @@
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(245, 201, 93, 0.08), transparent 70%);
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(22, 163, 74, 0.08), transparent 70%);
       opacity: 0;
       transition: opacity 0.5s;
       pointer-events: none;
@@ -357,7 +357,7 @@
 
     .card-3d:hover {
       transform: translateZ(30px) rotateX(3deg) rotateY(3deg);
-      border-color: rgba(245, 201, 93, 0.3);
+      border-color: rgba(22, 163, 74, 0.3);
       box-shadow: var(--card-hover-shadow);
     }
 
@@ -383,7 +383,7 @@
     .card-icon.purple { background: rgba(123, 47, 247, 0.1); }
     .card-icon.orange { background: rgba(255, 159, 67, 0.1); }
     .card-icon.pink { background: rgba(255, 107, 157, 0.1); }
-    .card-icon.teal { background: rgba(245, 201, 93, 0.1); }
+    .card-icon.teal { background: rgba(22, 163, 74, 0.1); }
 
     .card-3d h3 {
       font-size: 20px;
@@ -431,7 +431,7 @@
     .feature-item:hover {
       transform: translateZ(15px);
       background: var(--green-light);
-      border-color: rgba(245, 201, 93, 0.2);
+      border-color: rgba(22, 163, 74, 0.2);
     }
 
     .feature-icon {
@@ -744,7 +744,7 @@
       padding: 12px 24px;
       border-radius: 50px;
       background: var(--green-light);
-      border: 1px solid rgba(245, 201, 93, 0.2);
+      border: 1px solid rgba(22, 163, 74, 0.2);
       color: var(--green);
       font-size: 14px;
       font-weight: 600;
@@ -798,7 +798,7 @@
 
     .category-filters button.active {
       background: var(--green-light);
-      border-color: rgba(245, 201, 93, 0.3);
+      border-color: rgba(22, 163, 74, 0.3);
       color: var(--green);
     }
 
@@ -821,7 +821,7 @@
 
     .product-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(245, 201, 93, 0.2);
+      border-color: rgba(22, 163, 74, 0.2);
       box-shadow: var(--card-hover-shadow);
     }
 
@@ -883,7 +883,7 @@
       width: 100%;
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid rgba(245, 201, 93, 0.3);
+      border: 1px solid rgba(22, 163, 74, 0.3);
       background: var(--green-light);
       color: var(--green);
       font-size: 13px;
@@ -893,7 +893,7 @@
     }
 
     .add-to-cart:hover {
-      background: rgba(245, 201, 93, 0.2);
+      background: rgba(22, 163, 74, 0.2);
     }
 
     .add-to-cart:disabled {
@@ -1222,7 +1222,7 @@
       border: 1px solid var(--border); color: var(--text-muted); font-size: 13px;
       cursor: pointer; transition: all 0.3s;
     }
-    .admin-tabs button.active { background: var(--green-light); border-color: rgba(245, 201, 93, 0.3); color: var(--green); }
+    .admin-tabs button.active { background: var(--green-light); border-color: rgba(22, 163, 74, 0.3); color: var(--green); }
     .admin-panel .panel-section { display: none; }
     .admin-panel .panel-section.active { display: block; }
     .admin-form {
@@ -1248,7 +1248,7 @@
     .admin-form .btn-primary:hover { opacity: 0.85; }
     .admin-form .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .admin-form .status-msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
-    .admin-form .status-msg.success { display: block; background: var(--green-light); color: var(--green); border: 1px solid rgba(245, 201, 93, 0.2); }
+    .admin-form .status-msg.success { display: block; background: var(--green-light); color: var(--green); border: 1px solid rgba(22, 163, 74, 0.2); }
     .admin-form .status-msg.error { display: block; background: rgba(255, 77, 77, 0.1); color: #ff4d4d; border: 1px solid rgba(255, 77, 77, 0.2); }
     .orders-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .orders-table th, .orders-table td {
@@ -1259,7 +1259,7 @@
       padding: 10px 20px; border-radius: 50px; background: var(--bg-alt);
       border: 1px solid var(--border); color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: all 0.3s;
     }
-    .admin-toggle-btn:hover { background: var(--green-light); border-color: rgba(245, 201, 93, 0.3); color: var(--green); }
+    .admin-toggle-btn:hover { background: var(--green-light); border-color: rgba(22, 163, 74, 0.3); color: var(--green); }
 
     /* Admin Login Overlay */
     .admin-login-overlay {
@@ -1346,7 +1346,7 @@
       display: inline-block;
       padding: 4px 12px;
       background: var(--green-light);
-      border: 1px solid rgba(245, 201, 93, 0.3);
+      border: 1px solid rgba(22, 163, 74, 0.3);
       border-radius: 50px;
       color: var(--green);
       font-size: 11px;

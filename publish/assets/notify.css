@@ -8,13 +8,13 @@
   --aman-text: #1a1a1a;
   --aman-text2: #555555;
   --aman-text3: #777777;
-  --aman-teal: #F5C95D;
-  --aman-sky: #d4a83a;
+  --aman-teal: #16a34a;
+  --aman-sky: #2563eb;
   --aman-red: #f87171;
   --aman-red2: #ef4444;
-  --aman-amber: #d4a83a;
+  --aman-amber: #2563eb;
   --aman-amber2: #f59e0b;
-  --aman-indigo: #d4a83a;
+  --aman-indigo: #2563eb;
   --aman-indigo2: #a8862a;
   --aman-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
   --aman-grad: linear-gradient(135deg, var(--aman-teal), var(--aman-sky));
@@ -243,7 +243,7 @@
 .dlg-actions .btn-primary {
   background: var(--aman-grad);
   color: #1a1a1a;
-  box-shadow: 0 10px 26px rgba(245, 201, 93, 0.25);
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.25);
 }
 .dlg-actions .btn-primary:hover { transform: translateY(-2px); }
 .dlg-actions .btn-ghost {

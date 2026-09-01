@@ -14,8 +14,8 @@
   }
 
   :root {
-    --bg: #fafafa;
-    --bg-2: #f2f2f2;
+    --bg: #ffffff;
+    --bg-2: #ffffff;
     --surface: #ffffff;
     --surface-2: #f5f5f5;
     --border: #e0e0e0;
@@ -23,11 +23,11 @@
     --text: #1a1a1a;
     --text-2: #555555;
     --text-3: #777777;
-    --accent: #F5C95D;
-    --accent-2: #d4a83a;
-    --accent-3: #d4a83a;
+    --accent: #16a34a;
+    --accent-2: #2563eb;
+    --accent-3: #2563eb;
     --danger: #f87171;
-    --green: #F5C95D;
+    --green: #16a34a;
     --radius: 18px;
     --radius-sm: 12px;
     --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
@@ -52,8 +52,8 @@
     inset: 0;
     z-index: -2;
     background:
-      radial-gradient(900px 500px at 12% -10%, rgba(245, 201, 93, 0.14), transparent 60%),
-      radial-gradient(800px 500px at 90% 8%, rgba(245, 201, 93, 0.10), transparent 60%),
+      radial-gradient(900px 500px at 12% -10%, rgba(22, 163, 74, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 90% 8%, rgba(22, 163, 74, 0.10), transparent 60%),
       linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
   }
 
@@ -101,11 +101,11 @@
     text-decoration: none;
     transition: transform 0.2s, border-color 0.2s, background 0.2s;
   }
-  .btn-primary { background: linear-gradient(135deg, var(--accent), #d4a83a); color: #1a1a1a; box-shadow: 0 10px 26px rgba(245, 201, 93, 0.25); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; box-shadow: 0 10px 26px rgba(22, 163, 74, 0.25); }
   .btn-primary:hover { transform: translateY(-2px); }
   .btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.active { background: linear-gradient(135deg, var(--accent), #d4a83a); color: #1a1a1a; border-color: transparent; }
+  .btn.active { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; border-color: transparent; }
 
   .hamburger {
     display: none;
@@ -161,8 +161,8 @@
     margin-bottom: 12px;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(245, 201, 93, 0.1);
-    border: 1px solid rgba(245, 201, 93, 0.3);
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.3);
     color: var(--accent-2);
     font-size: 12px;
     font-weight: 700;
@@ -185,7 +185,7 @@
     transition: all 0.2s;
   }
   .news-filter button:hover { border-color: var(--accent); color: var(--accent); }
-  .news-filter button.active { background: linear-gradient(135deg, var(--accent), #d4a83a); color: #1a1a1a; border-color: transparent; }
+  .news-filter button.active { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; border-color: transparent; }
 
   .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; animation: fadeUp 0.5s ease both; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -199,7 +199,7 @@
     flex-direction: column;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   }
-  .news-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(245, 201, 93, 0.4); }
+  .news-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(22, 163, 74, 0.4); }
   .news-media { position: relative; width: 100%; aspect-ratio: 16/9; background: #f0f0f0; overflow: hidden; }
   .news-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .news-media video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
