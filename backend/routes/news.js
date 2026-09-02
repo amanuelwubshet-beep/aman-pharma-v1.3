@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const { getDb, markDirty } = require('../db');
 const { adminRequired } = require('./auth');
+const storage = require('../storage');
 
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 
@@ -53,7 +54,11 @@ router.get('/', async (_req, res) => {
   try {
     const db = await getDb();
     const result = db.exec(`SELECT * FROM news ORDER BY id DESC`);
-    res.json(rowsToObjects(result));
+    const items = rowsToObjects(result);
+    for (const it of items) {
+      it.mediaUrls = await storage.parseMediaToUrls(it.media);
+    }
+    res.json(items);
   } catch (err) {
     console.error('List news error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -65,6 +70,7 @@ router.get('/:id', async (req, res) => {
     const db = await getDb();
     const item = await getNewsItem(db, req.params.id);
     if (!item) return res.status(404).json({ error: 'News item not found' });
+    item.mediaUrls = await storage.parseMediaToUrls(item.media);
     res.json(item);
   } catch (err) {
     res.status(500).json({ error: 'Internal server error' });
@@ -94,13 +100,18 @@ router.post('/', adminRequired, newsUpload.array('media', 8), async (req, res) =
       return res.status(400).json({ error: 'Video URL max 1000 characters' });
     }
 
-    const uploaded = (req.files || []).map(f => '/uploads/' + f.filename);
+    const uploaded = [];
+    if (req.files && req.files.length) {
+      for (const f of req.files) {
+        uploaded.push(await storage.uploadFromDisk(f));
+      }
+    }
     let media;
     if (type === 'video') {
       const parts = [];
       if (videoUrl) parts.push(videoUrl);
       if (uploaded.length) {
-        uploaded.forEach(u => parts.push(u.replace(/^\/uploads\//, 'uploaded:')));
+        uploaded.forEach(u => parts.push(u.replace(/^\/?uploads\//, '')));
       }
       media = parts.join(',');
     } else {

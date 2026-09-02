@@ -10,6 +10,7 @@ const path = require('path');
 require('dotenv').config({ path: __dirname + '/.env' });
 
 const { getDb, markDirty, closeDb } = require('./db');
+const storage = require('./storage');
 
 
 const PORT = parseInt(process.env.PORT, 10) || 3001;
@@ -133,6 +134,11 @@ app.get('*', (_req, res) => {
 
 async function start() {
   await getDb();
+  if (storage.enableIfConfigured()) {
+    console.log('Object storage enabled (bucket: ' + (process.env.NEON_BUCKET || 'aman-pharma') + ')');
+  } else {
+    console.log('Object storage not configured - using local /uploads only');
+  }
 
   if (HTTPS_ENABLED) {
     try {

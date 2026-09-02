@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const { getDb, markDirty } = require('../db');
 const { adminRequired } = require('./auth');
+const storage = require('../storage');
 
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 const productStorage = multer.diskStorage({
@@ -35,6 +36,11 @@ router.get('/', async (req, res) => {
       r.forEach((v, i) => obj[cols[i]] = v);
       return obj;
     }) : [];
+    for (const p of products) {
+      if (storage.isStorageKey(p.icon)) {
+        p.icon = await storage.resolveUrl(p.icon);
+      }
+    }
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: 'Internal server error' });
@@ -55,7 +61,7 @@ router.post('/', adminRequired, productUpload.single('image'), async (req, res) 
     if (isNaN(price) || price < 0 || !isFinite(price)) {
       return res.status(400).json({ error: 'Price must be a non-negative number' });
     }
-    const icon = req.file ? '/uploads/' + req.file.filename : '📦';
+    const icon = req.file ? await storage.uploadFromDisk(req.file) : '📦';
     const cleanName = name.trim();
     const db = await getDb();
     const dup = db.exec(`SELECT id FROM products WHERE LOWER(name) = ? LIMIT 1`, [cleanName.toLowerCase()]);
@@ -91,7 +97,7 @@ router.put('/:id', adminRequired, productUpload.single('image'), async (req, res
     if (price != null && (isNaN(price) || price < 0 || !isFinite(price))) {
       return res.status(400).json({ error: 'Price must be a non-negative number' });
     }
-    const icon = req.file ? '/uploads/' + req.file.filename : undefined;
+    const icon = req.file ? await storage.uploadFromDisk(req.file) : undefined;
     const db = await getDb();
     if (name && name.trim()) {
       const cleanName = name.trim();

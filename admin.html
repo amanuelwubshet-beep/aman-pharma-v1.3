@@ -1512,17 +1512,10 @@
     });
 
     function newsMediaList(item) {
-      const media = (item.media || '').split(',').filter(Boolean);
-      return media.map(m => {
-        const uploaded = m.indexOf('uploaded:') === 0;
-        const url = uploaded ? m.slice('uploaded:'.length) : m;
-        if (item.type === 'video' && uploaded) {
-          return '<a href="/uploads/' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#127909; video</a>';
-        }
-        if (item.type === 'video') {
-          return '<a href="' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#127909; link</a>';
-        }
-        return '<a href="' + esc(url) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">&#128444; view</a>';
+      const urls = (item.mediaUrls && item.mediaUrls.length) ? item.mediaUrls : (item.media || '').split(',').filter(Boolean);
+      return urls.map(m => {
+        const isStorage = /^https?:/i.test(m);
+        return '<a href="' + esc(m) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">' + (item.type === 'video' ? '&#127909; video' : '&#128444; view') + '</a>';
       }).join(' ');
     }
 

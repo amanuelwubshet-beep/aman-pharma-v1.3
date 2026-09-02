@@ -1089,11 +1089,10 @@
 
     function newsMediaList(n) {
       const typed = /^video$/i.test(n.type) ? 'video' : 'image';
-      const media = (n.media || '').split(',').filter(Boolean);
-      const viewPath = (m) => m.indexOf('uploaded:') === 0 ? m.slice('uploaded:'.length) : m;
-      const external = (m) => m.indexOf('uploaded:') !== 0 && /^https?:/i.test(m);
+      const urls = (n.mediaUrls && n.mediaUrls.length) ? n.mediaUrls : (n.media || '').split(',').filter(Boolean);
+      const external = (m) => /^https?:/i.test(m) && m.indexOf('www.youtube.com/embed') === -1 && m.indexOf('player.vimeo.com') === -1;
       if (typed === 'video') {
-        const v = media[0];
+        const v = urls[0];
         if (!v) return '';
         if (external(v)) {
           let embed = v;
@@ -1109,10 +1108,10 @@
           } catch (_) {}
           return '<div class="news-media"><iframe src="' + esc(embed) + '" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
         }
-        return '<div class="news-media"><video controls preload="metadata" src="/uploads/' + esc(viewPath(v)) + '"></video></div>';
+        return '<div class="news-media"><video controls preload="metadata" src="' + esc(v) + '"></video></div>';
       }
-      const imgs = media.filter(m => !/^https?:/i.test(m) || m.indexOf('uploaded:') === 0)
-        .map(m => '<img src="' + esc('/uploads/' + viewPath(m)) + '" alt="' + esc(n.title) + '" loading="lazy">')
+      const imgs = urls.filter(m => m && !/youtube\.com|youtu\.be|vimeo\.com/i.test(m))
+        .map(m => '<img src="' + esc(m) + '" alt="' + esc(n.title) + '" loading="lazy">')
         .join('');
       return imgs || '';
     }

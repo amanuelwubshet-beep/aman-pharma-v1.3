@@ -9,3 +9,7 @@ backend/config/cnet.json
 
 # Local-only cluster config (contains secrets)
 cluster/config.sh
+
+# Agent skill tooling (local only)
+.agents/
+skills-lock.json
