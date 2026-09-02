@@ -77,7 +77,7 @@ async function resolveUrl(ref) {
     const key = ref.slice('s3://'.length);
     if (!enabled) return '';
     try {
-      return await getSignedUrl(getClient(), new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 3600 });
+      return await getSignedUrl(getClient(), new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 7 * 24 * 3600 });
     } catch (err) {
       console.error('Presign failed:', err.message);
       return '';
