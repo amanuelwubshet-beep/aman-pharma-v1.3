@@ -91,7 +91,18 @@ app.post('/api/csp-violation', (req, res) => {
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    storage: {
+      enabled: storage.enableIfConfigured(),
+      hasAccessKey: !!process.env.AWS_ACCESS_KEY_ID,
+      hasSecret: !!process.env.AWS_SECRET_ACCESS_KEY,
+      endpoint: process.env.AWS_ENDPOINT_URL_S3 || null,
+      region: process.env.AWS_REGION || null,
+      bucket: process.env.NEON_BUCKET || 'aman-pharma',
+    },
+  });
 });
 
 let forceLogoutTimestamp = null;
