@@ -662,7 +662,7 @@
         <div class="panel-section" id="tabNews">
           <h3>News Management</h3>
           <div class="admin-form">
-            <h4>Add News Post</h4>
+            <h4 id="newsFormTitle">Add News Post</h4>
             <div class="field">
               <label for="newsType">Type</label>
               <select id="newsType" onchange="toggleNewsFields()">
@@ -688,7 +688,11 @@
               <input type="url" id="newsVideoUrl" placeholder="https://... or uploaded file" autocomplete="off" spellcheck="false">
             </div>
             <div class="image-preview" id="newsPreview"><img alt="Preview"></div>
-            <button class="btn btn-primary" id="newsAddBtn" onclick="addNews()">Publish News</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-primary" id="newsAddBtn" onclick="addNews()">Publish News</button>
+              <button class="btn" id="newsCancelBtn" onclick="cancelEditNews()" style="display:none">Cancel Edit</button>
+              <span id="newsEditingHint" style="color:var(--blue);font-size:12px;display:none">Editing post — save to apply changes</span>
+            </div>
             <div class="status-msg" id="newsStatus"></div>
           </div>
           <div class="admin-form">
@@ -1540,7 +1544,8 @@
                 '<td><strong>' + esc(n.title) + '</strong></td>' +
                 '<td>' + newsMediaList(n) + '</td>' +
                 '<td style="font-size:12px">' + (n.created_at ? new Date(n.created_at).toLocaleDateString() : '-') + '</td>' +
-                '<td><button class="btn-reject" onclick="deleteNews(' + n.id + ', \'' + esc(n.title).replace(/'/g, "\\'") + '\')" style="padding:4px 12px;font-size:11px">Delete</button></td>' +
+                '<td><button class="btn-reject" onclick="editNews(' + n.id + ')" style="padding:4px 12px;font-size:11px;background:var(--blue);border-color:var(--blue)">Edit</button> ' +
+                '<button class="btn-reject" onclick="deleteNews(' + n.id + ', \'' + esc(n.title).replace(/'/g, "\\'") + '\')" style="padding:4px 12px;font-size:11px">Delete</button></td>' +
               '</tr>').join('')}
             </tbody>
           </table>`;
@@ -1548,6 +1553,8 @@
         container.innerHTML = '<p style="color:#ff4d4d">Error: ' + esc(e.message) + '</p>';
       }
     }
+
+    let editingNewsId = null;
 
     async function addNews() {
       const type = document.getElementById('newsType').value;
@@ -1558,33 +1565,105 @@
       const status = document.getElementById('newsStatus');
       const btn = document.getElementById('newsAddBtn');
       if (!title) { status.className = 'status-msg error'; status.textContent = 'Title is required'; return; }
-      if (!files.length && !videoUrl) { status.className = 'status-msg error'; status.textContent = 'Please add a file or video URL'; return; }
-      btn.disabled = true; btn.textContent = 'Publishing...';
+
+      // If editing an existing post with no new file/url, allow saving text-only changes.
+      if (editingNewsId == null && !files.length && !videoUrl) {
+        status.className = 'status-msg error'; status.textContent = 'Please add a file or video URL'; return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = editingNewsId != null ? 'Saving...' : 'Publishing...';
       status.className = 'status-msg'; status.textContent = '';
       try {
-        const fd = new FormData();
-        fd.append('type', type);
-        fd.append('title', title);
-        fd.append('body', body);
-        if (videoUrl) fd.append('videoUrl', videoUrl);
-        for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
-        const res = await fetch(API + '/news', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to publish news');
-        status.className = 'status-msg success';
-        status.textContent = 'News published!';
+        if (editingNewsId != null) {
+          // Multipart PUT: send new files/URL (if any) so the API uploads them to storage.
+          // If nothing new is provided, the API preserves the existing media.
+          const fd = new FormData();
+          fd.append('type', type);
+          fd.append('title', title);
+          fd.append('body', body);
+          if (videoUrl) fd.append('videoUrl', videoUrl);
+          for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
+          const res = await fetch(API + '/news/' + editingNewsId, {
+            method: 'PUT',
+            body: fd,
+            headers: { 'x-admin-token': getAdminToken() || '' }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to update news');
+          status.className = 'status-msg success';
+          status.textContent = 'News updated!';
+        } else {
+          const fd = new FormData();
+          fd.append('type', type);
+          fd.append('title', title);
+          fd.append('body', body);
+          if (videoUrl) fd.append('videoUrl', videoUrl);
+          for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
+          const res = await fetch(API + '/news', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to publish news');
+          status.className = 'status-msg success';
+          status.textContent = 'News published!';
+        }
         document.getElementById('newsTitle').value = '';
         document.getElementById('newsBody').value = '';
         document.getElementById('newsVideoUrl').value = '';
         document.getElementById('newsMedia').value = '';
         document.getElementById('newsPreview').style.display = 'none';
         document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+        cancelEditNews();
         loadNews();
       } catch (e) {
         status.className = 'status-msg error';
         status.textContent = e.message;
       }
-      btn.disabled = false; btn.textContent = 'Publish News';
+      btn.disabled = false; btn.textContent = editingNewsId != null ? 'Save Changes' : 'Publish News';
+    }
+
+    async function editNews(id) {
+      try {
+        const data = await apiFetch('/news');
+        const item = data.find(n => n.id === id);
+        if (!item) { notify('Post not found', { type: 'error', title: 'Edit Failed' }); return; }
+        editingNewsId = id;
+        document.getElementById('newsFormTitle').textContent = 'Edit News Post (#' + id + ')';
+        document.getElementById('newsType').value = item.type || 'article';
+        document.getElementById('newsTitle').value = item.title || '';
+        document.getElementById('newsBody').value = item.body || '';
+        document.getElementById('newsVideoUrl').value = '';
+        document.getElementById('newsMedia').value = '';
+        document.getElementById('newsPreview').style.display = 'none';
+        document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+        toggleNewsFields();
+        const btn = document.getElementById('newsAddBtn');
+        btn.textContent = 'Save Changes';
+        document.getElementById('newsCancelBtn').style.display = '';
+        document.getElementById('newsEditingHint').style.display = '';
+        document.getElementById('newsStatus').className = 'status-msg';
+        document.getElementById('newsStatus').textContent = 'Current media is preserved. Pick a new file to replace it.';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        notify('Failed to load post: ' + e.message, { type: 'error', title: 'Edit Failed' });
+      }
+    }
+
+    function cancelEditNews() {
+      editingNewsId = null;
+      document.getElementById('newsFormTitle').textContent = 'Add News Post';
+      document.getElementById('newsType').value = 'article';
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsBody').value = '';
+      document.getElementById('newsVideoUrl').value = '';
+      document.getElementById('newsMedia').value = '';
+      document.getElementById('newsPreview').style.display = 'none';
+      document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+      document.getElementById('newsAddBtn').textContent = 'Publish News';
+      document.getElementById('newsCancelBtn').style.display = 'none';
+      document.getElementById('newsEditingHint').style.display = 'none';
+      document.getElementById('newsStatus').textContent = '';
+      document.getElementById('newsStatus').className = 'status-msg';
+      toggleNewsFields();
     }
 
     async function deleteNews(id, title) {

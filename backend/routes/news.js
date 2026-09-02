@@ -137,7 +137,7 @@ router.post('/', adminRequired, newsUpload.array('media', 8), async (req, res) =
   }
 });
 
-router.put('/:id', adminRequired, async (req, res) => {
+router.put('/:id', adminRequired, newsUpload.array('media', 8), async (req, res) => {
   try {
     const { type, title, body, media } = req.body;
     const item = await getNewsItem(await getDb(), req.params.id);
@@ -151,6 +151,29 @@ router.put('/:id', adminRequired, async (req, res) => {
     if (body != null && String(body).length > 5000) {
       return res.status(400).json({ error: 'Body max 5000 characters' });
     }
+    // If new files or a video URL were provided, upload them to build a new media list.
+    let mediaValue = item.media;
+    if ((req.files && req.files.length) || (req.body.videoUrl || '').toString().trim()) {
+      const videoUrl = (req.body.videoUrl || '').toString().trim();
+      const uploaded = [];
+      if (req.files && req.files.length) {
+        for (const f of req.files) {
+          uploaded.push(await storage.uploadFromDisk(f));
+        }
+      }
+      let combined;
+      if (String(type || item.type).toLowerCase() === 'video') {
+        const parts = [];
+        if (videoUrl) parts.push(videoUrl);
+        uploaded.forEach(u => parts.push(u.replace(/^\/?uploads\//, '')));
+        combined = parts.join(',');
+      } else {
+        combined = uploaded.concat(videoUrl ? [videoUrl] : []).join(',');
+      }
+      mediaValue = combined;
+    } else if (media != null) {
+      mediaValue = media;
+    }
     const db = await getDb();
     db.run(
       `UPDATE news SET type=?, title=?, body=?, media=? WHERE id=?`,
@@ -158,7 +181,7 @@ router.put('/:id', adminRequired, async (req, res) => {
         type != null ? String(type).toLowerCase() : item.type,
         title != null ? title : item.title,
         body != null ? body : item.body,
-        media != null ? media : item.media,
+        mediaValue,
         req.params.id
       ]
     );
