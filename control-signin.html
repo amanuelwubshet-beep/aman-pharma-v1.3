@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/jpeg" href="assets/aammaann.jpg">
+<title>Aman Pharma - Control Login</title>
+<style>
+  @font-face {
+    font-family: 'Gondens';
+    src: url('assets/Gondens-DEMO.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --border: #e0e0e0;
+    --border-strong: #c9c9c9;
+    --text: #1a1a1a;
+    --text-2: #555555;
+    --text-3: #777777;
+    --accent: #16a34a;
+    --accent-2: #2563eb;
+    --danger: #f87171;
+    --success: #16a34a;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 16px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(700px 420px at 20% 0%, rgba(37, 99, 235, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 85% 100%, rgba(37, 99, 235, 0.12), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(224, 224, 224, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(224, 224, 224, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9), transparent 75%);
+    pointer-events: none;
+  }
+
+  h1, h2, h3 { font-family: 'Gondens', 'Segoe UI', sans-serif; font-weight: 400; letter-spacing: 0.5px; }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  .signin-card {
+    width: 460px;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 38px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .signin-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-2), #16a34a, var(--accent-2));
+  }
+
+  .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .logo img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
+  .logo .word { font-family: 'Gondens', sans-serif; font-size: 24px; letter-spacing: 1px; }
+  .logo .word em { font-style: normal; color: var(--accent-2); }
+
+  .badge {
+    display: inline-block;
+    margin: 0 auto 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    color: var(--accent-2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .center { text-align: center; }
+  .signin-card h2 { font-size: 30px; margin-bottom: 8px; }
+  .sub { color: var(--text-3); font-size: 14.5px; margin-bottom: 24px; }
+
+  .form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 46px; }
+  .pass-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 16px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .pass-toggle:hover { opacity: 1; background: rgba(37, 99, 235, 0.12); }
+
+  .signin-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-2), #16a34a);
+    color: #1a1a1a;
+    font-size: 15px;
+    font-weight: 800;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+  }
+  .signin-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .signin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    display: none;
+    border: 3px solid rgba(26, 26, 26, 0.3);
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--text-3);
+    font-size: 13.5px;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+  }
+  .back-link:hover { color: var(--accent-2); }
+
+  .err {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #ef4444;
+  }
+</style>
+</head>
+<body>
+  <div class="signin-card">
+    <div class="logo">
+      <img src="assets/aammaann.jpg" alt="Aman Pharma">
+      <span class="word">Aman<em>Pharma</em></span>
+    </div>
+
+    <div class="center">
+      <span class="badge">Control Panel</span>
+      <h2>Control Login</h2>
+      <p class="sub">Enter your credentials to access the control panel.</p>
+    </div>
+
+    <form class="form" id="controlLoginForm" novalidate>
+      <div class="field">
+        <label for="ctrlUsername">Username</label>
+        <input type="text" id="ctrlUsername" autocomplete="username" placeholder="Control username">
+      </div>
+      <div class="field">
+        <label for="ctrlPassword">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="ctrlPassword" autocomplete="current-password" placeholder="Password">
+          <button type="button" class="pass-toggle" id="passToggle" onclick="togglePassword()" title="Show password">&#128065;</button>
+        </div>
+      </div>
+      <div class="err" id="loginErr"></div>
+      <button type="submit" class="signin-btn" id="loginBtn">
+        <span id="loginBtnText">Sign In</span>
+        <span class="spinner" id="loginBtnSpinner"></span>
+      </button>
+    </form>
+
+    <a href="store.html" class="back-link">&larr; Back to Store</a>
+  </div>
+
+<script>
+    if (location.protocol === 'file:') {
+      document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:sans-serif"><p>Please open through the server: <code>http://localhost:3001/control-signin.html</code></p></div>';
+      throw new Error('Must be served via HTTP');
+    }
+
+    const API = '/api';
+    const CONTROL_TOKEN_KEY = 'amanControlToken';
+
+    function togglePassword() {
+      const input = document.getElementById('ctrlPassword');
+      const btn = document.getElementById('passToggle');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '\u{1F648}' : '\u{1F441}';
+      btn.title = show ? 'Hide password' : 'Show password';
+    }
+
+    document.getElementById('controlLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('ctrlUsername').value.trim();
+      const password = document.getElementById('ctrlPassword').value;
+      const errEl = document.getElementById('loginErr');
+      const btn = document.getElementById('loginBtn');
+      const btnText = document.getElementById('loginBtnText');
+      const btnSpinner = document.getElementById('loginBtnSpinner');
+
+      errEl.style.display = 'none';
+
+      if (!username || !password) {
+        errEl.textContent = 'Please enter username and password';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'block';
+
+      try {
+        const res = await fetch(API + '/auth/control-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+
+        localStorage.setItem(CONTROL_TOKEN_KEY, data.token);
+        window.location.href = 'control.html';
+      } catch (err) {
+        errEl.textContent = err.message || 'Network error';
+        errEl.style.display = 'block';
+      }
+
+      btn.disabled = false;
+      btnText.style.display = 'inline';
+      btnSpinner.style.display = 'none';
+    });
+
+    document.getElementById('ctrlUsername').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('controlLoginForm').requestSubmit();
+    });
+    document.getElementById('ctrlPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('controlLoginForm').requestSubmit();
+    });
+  
+</script>
+</body>
+</html>

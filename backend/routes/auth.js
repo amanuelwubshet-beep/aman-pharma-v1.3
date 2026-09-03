@@ -185,6 +185,38 @@ router.post('/admin-login', async (req, res) => {
   }
 });
 
+router.post('/control-login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Username and password are required' });
+    }
+    if (username.length > 100 || password.length > 200) {
+      return res.status(400).json({ error: 'Invalid input' });
+    }
+    const controlUser = process.env.CONTROL_USERNAME;
+    const controlPass = process.env.CONTROL_PASSWORD;
+    if (!controlUser || !controlPass) {
+      return res.status(500).json({ error: 'Control panel credentials not configured' });
+    }
+    const encodedUser = new TextEncoder().encode(controlUser);
+    const encodedPass = new TextEncoder().encode(controlPass);
+    const encodedInputUser = new TextEncoder().encode(username);
+    const encodedInputPass = new TextEncoder().encode(password);
+    const userMatch = encodedUser.length === encodedInputUser.length && crypto.timingSafeEqual(encodedUser, encodedInputUser);
+    const passMatch = encodedPass.length === encodedInputPass.length && crypto.timingSafeEqual(encodedPass, encodedInputPass);
+    if (userMatch && passMatch) {
+      const token = createAdminSession();
+      res.json({ success: true, token });
+    } else {
+      res.status(401).json({ error: 'Invalid username or password' });
+    }
+  } catch (err) {
+    console.error('Control login error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 router.post('/admin-verify', (req, res) => {
   const token = req.headers['x-admin-token'];
   if (validateAdminSession(token)) {

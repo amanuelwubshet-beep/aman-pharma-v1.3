@@ -71,6 +71,15 @@ const adminLoginLimiter = rateLimit({
 });
 app.use('/api/auth/admin-login', adminLoginLimiter);
 
+const controlLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many control panel login attempts' },
+});
+app.use('/api/auth/control-login', controlLoginLimiter);
+
 const { router: authRouter, adminRequired } = require('./routes/auth');
 app.use('/api/auth', authRouter);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

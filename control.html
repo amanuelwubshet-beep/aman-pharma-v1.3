@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/jpeg" href="assets/aammaann.jpg">
+<title>Aman Pharma - Control Panel</title>
+<style>
+  @font-face {
+    font-family: 'Gondens';
+    src: url('assets/Gondens-DEMO.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --border: #e0e0e0;
+    --border-strong: #c9c9c9;
+    --text: #1a1a1a;
+    --text-2: #555555;
+    --text-3: #777777;
+    --accent: #16a34a;
+    --accent-2: #2563eb;
+    --accent-3: #2563eb;
+    --danger: #f87171;
+    --green: #16a34a;
+    --blue: #2563eb;
+    --text-secondary: #555555;
+    --text-muted: #777777;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+    --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(37, 99, 235, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 90% 8%, rgba(37, 99, 235, 0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+
+  h1, h2, h3, h4 { font-family: 'Gondens', 'Segoe UI', sans-serif; font-weight: 400; letter-spacing: 0.5px; }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  a { color: var(--accent); }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .navbar .nav-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+  .logo img { width: 40px; height: 40px; border-radius: 11px; object-fit: cover; }
+  .logo .word { font-family: 'Gondens', sans-serif; font-size: 21px; letter-spacing: 1px; }
+  .logo .word em { font-style: normal; color: var(--accent-2); }
+  .nav-links { display: flex; align-items: center; gap: 12px; }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 42px; height: 42px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0 9px;
+  }
+  .hamburger span { display: block; height: 2px; width: 100%; background: var(--text); border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
+  .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.active span:nth-child(2) { opacity: 0; }
+  .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s;
+  }
+  .nav-backdrop.active { opacity: 1; visibility: visible; }
+  .nav-overlay {
+    position: fixed;
+    top: 0;
+    left: -300px;
+    width: 280px;
+    height: 100%;
+    z-index: 70;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: left 0.3s ease;
+  }
+  .nav-overlay.open { left: 0; }
+  .nav-overlay a { color: var(--text-2); text-decoration: none; font-size: 17px; font-weight: 600; }
+  .nav-overlay a:hover { color: var(--accent-2); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    text-decoration: none;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent-2), #16a34a); color: #1a1a1a; box-shadow: 0 10px 26px rgba(37, 99, 235, 0.25); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { border-color: var(--accent-2); color: var(--accent-2); }
+  .btn-reject { background: transparent; color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+  .btn-reject:hover { background: rgba(248, 113, 113, 0.12); }
+  .btn-approve { background: rgba(37, 99, 235, 0.12); color: var(--accent-2); border: 1px solid rgba(37, 99, 235, 0.4); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+  .btn-approve:hover { background: rgba(37, 99, 235, 0.22); }
+
+  /* ---------- Control login ---------- */
+  .login-screen { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px 16px; pointer-events: none; }
+  .login-card {
+    width: 440px;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 38px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-2), #16a34a, var(--accent-2));
+  }
+  .login-card .logo { justify-content: center; margin-bottom: 16px; }
+  .badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    color: var(--accent-2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .login-card h2 { font-size: 30px; margin-bottom: 8px; }
+  .login-card .sub { color: var(--text-3); font-size: 14.5px; margin-bottom: 24px; }
+  .login-form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 46px; }
+  .pass-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 16px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .pass-toggle:hover { opacity: 1; background: rgba(37, 99, 235, 0.12); }
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-2), #16a34a);
+    color: #1a1a1a;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .login-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .err {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #ef4444;
+    font-size: 13.5px;
+  }
+
+  /* ---------- Store section / control panel ---------- */
+  .store-section { display: none; padding: 36px 0 80px; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+  .store-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+  .section-title { font-size: clamp(28px, 3.4vw, 42px); }
+  .section-title span { color: var(--accent-2); }
+  .store-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+  .admin-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .admin-tabs button {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .admin-tabs button:hover { border-color: var(--accent-2); color: var(--accent-2); }
+  .admin-tabs button.active { background: linear-gradient(135deg, var(--accent-2), #16a34a); color: #1a1a1a; border-color: transparent; }
+
+  .panel-section { display: none; }
+  .panel-section.active { display: block; }
+  .panel-section h3 { font-size: 24px; margin-bottom: 16px; }
+  .panel-section h4 { font-size: 17px; margin-bottom: 12px; color: var(--text-2); }
+
+  .admin-form {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 14px;
+  }
+  .admin-form .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .admin-form select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+  .admin-form select:focus { border-color: var(--accent-2); }
+  .admin-form textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    resize: vertical;
+  }
+  .admin-form textarea:focus { border-color: var(--accent-2); }
+  .admin-form input[type="file"] { color: var(--text-2); font-size: 13.5px; }
+  .admin-form .btn-primary { align-self: flex-start; }
+  .admin-form p { color: var(--text-3); font-size: 13.5px; }
+
+  .status-msg { margin-top: 6px; font-size: 13.5px; color: var(--text-2); }
+  .status-msg.success { color: var(--green); }
+  .status-msg.error { color: var(--danger); }
+
+  .image-preview {
+    display: none;
+    max-width: 180px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .image-preview img { width: 100%; display: block; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  .orders-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .orders-table th {
+    text-align: left;
+    padding: 11px 12px;
+    color: var(--text-3);
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .orders-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    vertical-align: middle;
+  }
+  .orders-table tbody tr:hover { background: rgba(224, 224, 224, 0.04); }
+  .orders-table td strong { color: var(--text); }
+  .orders-table .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--accent-3);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+  }
+  .orders-table .tag.pharma { background: rgba(22, 163, 74, 0.12); color: var(--accent); border-color: rgba(22, 163, 74, 0.25); }
+  .orders-table .tag.surgical { background: rgba(248, 113, 113, 0.12); color: #ef4444; border-color: rgba(248, 113, 113, 0.25); }
+  .orders-table .tag.equipment { background: rgba(37, 99, 235, 0.14); color: var(--accent-3); border-color: rgba(37, 99, 235, 0.25); }
+  .orders-table .tag.consumable { background: rgba(22, 163, 74, 0.12); color: var(--accent-2); border-color: rgba(22, 163, 74, 0.25); }
+  .orders-table .tag.general { background: rgba(224, 224, 224, 0.15); color: var(--text-2); border-color: var(--border-strong); }
+
+  .status-approved { color: var(--green); font-weight: 600; }
+  .status-rejected { color: var(--danger); font-weight: 600; }
+  .status-pending { color: var(--accent-2); font-weight: 600; }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 12px 18px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 16px;
+  }
+  .search-input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+  .bot-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--border); padding: 30px 0; }
+  .footer-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; text-align: center; }
+  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  .badge-chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); font-size: 12.5px; }
+  footer p { color: var(--text-3); font-size: 13.5px; }
+
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .admin-form .row-2 { grid-template-columns: 1fr; }
+    .store-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+<link rel="stylesheet" href="assets/notify.css">
+<script src="assets/notify.js"></script>
+</head>
+<body>
+  <nav class="navbar" style="display:none">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <img src="assets/aammaann.jpg" alt="Aman Pharma">
+        <span class="word">Aman<em>Pharma</em></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="btn btn-ghost">Home</a>
+        <a href="store.html" class="btn btn-ghost">Store</a>
+        <a href="news.html" class="btn btn-ghost">News</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-backdrop" id="navBackdrop"></div>
+  <div class="nav-overlay" id="navOverlay">
+    <a href="index.html">Home</a>
+    <a href="store.html">Store</a>
+    <a href="news.html">News</a>
+  </div>
+
+  <div class="login-screen">
+    <div class="login-card" id="adminLoginCard">
+      <div class="logo">
+        <img src="assets/aammaann.jpg" alt="Aman Pharma">
+        <span class="word">Aman<em>Pharma</em></span>
+      </div>
+      <div>
+        <span class="badge">Control Panel</span>
+        <h2>Control Login</h2>
+        <p class="sub">Enter your credentials to access the control panel.</p>
+      </div>
+      <div class="login-form">
+        <div class="field">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" autocomplete="username" placeholder="Control username">
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="adminPassword" autocomplete="current-password" placeholder="Password">
+            <button type="button" class="pass-toggle" id="adminPassToggle" onclick="toggleAdminPassword()" title="Show password">&#128065;</button>
+          </div>
+        </div>
+        <div class="err" id="adminLoginErr"></div>
+        <button type="button" class="login-btn" id="adminLoginBtn" onclick="adminLogin()">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="store-section" id="storeSection">
+    <div class="container">
+      <div class="store-header">
+        <h2 class="section-title"><span>Control</span> Panel</h2>
+        <div class="store-actions">
+          <a href="store.html" class="btn btn-ghost">&#128722; Go to Store</a>
+          <button class="btn btn-reject" id="adminLogoutBtn" onclick="adminLogout()" style="display:none">&#10007; Sign Out</button>
+        </div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-tabs">
+          <button class="active" data-tab="users" onclick="switchAdminTab('users')">Users</button>
+          <button data-tab="icecat" onclick="switchAdminTab('icecat')">Import from Icecat</button>
+          <button data-tab="add" onclick="switchAdminTab('add')">Add Product</button>
+          <button data-tab="orders" onclick="switchAdminTab('orders')">Orders</button>
+          <button data-tab="cnet" onclick="switchAdminTab('cnet')">Sync from CNET</button>
+          <button data-tab="commissions" onclick="switchAdminTab('commissions')">Commissions</button>
+          <button data-tab="telegram" onclick="switchAdminTab('telegram')">Telegram Products</button>
+          <button data-tab="products" onclick="switchAdminTab('products')">Products</button>
+          <button data-tab="news" onclick="switchAdminTab('news')">News</button>
+        </div>
+
+        <div class="panel-section active" id="tabUsers">
+          <h3>User Management</h3>
+          <div class="admin-form">
+            <p style="color:var(--text-muted);font-size:13px">Deleting users is disabled in the Control Panel. Use the Admin Panel for destructive actions.</p>
+          </div>
+          <div class="table-wrap" id="usersList"></div>
+        </div>
+
+        <div class="panel-section" id="tabCnet">
+          <h3>CNET ERP Sync</h3>
+          <div class="admin-form">
+            <h4>API Keys</h4>
+            <p>Enter your CNET ERP API credentials. They are saved on the server and can be edited here anytime.</p>
+            <div class="field">
+              <label for="cnetApiUrl">API URL</label>
+              <input type="url" id="cnetApiUrl" placeholder="https://erp.example.com" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="cnetUsername">Username</label>
+              <input type="text" id="cnetUsername" placeholder="CNET API username" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="cnetPassword">Password</label>
+              <div class="pass-wrap">
+                <input type="password" id="cnetPassword" placeholder="CNET API password" autocomplete="new-password" spellcheck="false">
+                <button type="button" class="pass-toggle" id="cnetPassToggle" onclick="toggleCnetPassword()" title="Show password">&#128065;</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cnetCompanyId">Company ID <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+              <input type="text" id="cnetCompanyId" placeholder="Company ID" autocomplete="off" spellcheck="false">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-primary" id="cnetSaveBtn" onclick="saveCnetSettings()">Save API Keys</button>
+              <button class="btn btn-ghost" id="cnetTestBtn" onclick="testCnetConnection()">Test Connection</button>
+            </div>
+            <div class="status-msg" id="cnetSettingsStatus"></div>
+          </div>
+          <div class="admin-form">
+            <h4>Sync Products from CNET ERP</h4>
+            <p>Pull the latest product catalog from the CNET ERP system.</p>
+            <button class="btn btn-primary" id="cnetSyncBtn" onclick="syncFromCnet()">Sync Now</button>
+            <div class="status-msg" id="cnetStatus"></div>
+          </div>
+          <div class="admin-form">
+            <h4>Or Import from CSV</h4>
+            <p>Upload a CSV file with columns: name, category, price, stock, description. Maximum 5 MB.</p>
+            <input type="file" id="csvFileInput" accept=".csv" onchange="validateCsvFile(this)">
+            <button class="btn btn-primary" id="csvImportBtn" onclick="importCsv()">Upload &amp; Import</button>
+            <div class="status-msg" id="csvStatus"></div>
+          </div>
+        </div>
+
+        <div class="panel-section" id="tabIcecat">
+          <h3>Import from Icecat</h3>
+          <div class="admin-form">
+            <h4>Import Product from Icecat</h4>
+            <div class="field">
+              <label for="icecatEan">GTIN / EAN</label>
+              <input type="text" id="icecatEan" placeholder="e.g. 4009900523109" onkeydown="if(event.key==='Enter')importFromIcecat()">
+            </div>
+            <button class="btn btn-primary" id="icecatBtn" onclick="importFromIcecat()">Import</button>
+            <div class="status-msg" id="icecatStatus"></div>
+          </div>
+        </div>
+
+        <div class="panel-section" id="tabAdd">
+          <h3>Add Product</h3>
+          <div class="admin-form">
+            <div class="field">
+              <label for="addName">Product Name</label>
+              <input type="text" id="addName" placeholder="Product name" oninput="checkProductName()">
+              <div class="status-msg error" id="addNameHint" style="display:none"></div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="addCategory">Category</label>
+                <select id="addCategory">
+                  <option value="pharma">Pharma</option>
+                  <option value="surgical">Surgical</option>
+                  <option value="equipment">Equipment</option>
+                  <option value="consumable">Consumable</option>
+                  <option value="general">General</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="addPrice">Price (ETB)</label>
+                <input type="number" id="addPrice" placeholder="0.00" min="0" step="0.01">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="addStock">Stock</label>
+                <input type="number" id="addStock" value="50" min="0">
+              </div>
+              <div class="field">
+                <label for="addImage">Product Image</label>
+                <input type="file" id="addImage" accept="image/*">
+              </div>
+            </div>
+            <div class="image-preview" id="addImagePreview"><img alt="Preview"></div>
+            <div class="field">
+              <label for="addDesc">Description</label>
+              <textarea id="addDesc" rows="3" placeholder="Short description"></textarea>
+            </div>
+            <button class="btn btn-primary" id="addBtn" onclick="addProduct()">Add Product</button>
+            <div class="status-msg" id="addStatus"></div>
+          </div>
+        </div>
+
+        <div class="panel-section" id="tabProducts">
+          <h3>Manage Products</h3>
+          <input type="text" class="search-input" id="productSearchInput" oninput="filterManageProducts()" placeholder="Search products by name or category...">
+          <div class="admin-form">
+            <button class="btn btn-primary" onclick="loadManageProducts()">&#8635; Refresh</button>
+          </div>
+          <div class="table-wrap" id="productsList"></div>
+        </div>
+
+        <div class="panel-section" id="tabOrders">
+          <h3>Recent Orders</h3>
+          <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px">Deleting orders is disabled in the Control Panel. Use the Admin Panel for destructive actions.</p>
+          <div class="table-wrap" id="ordersList"></div>
+        </div>
+
+        <div class="panel-section" id="tabCommissions">
+          <h3>Commission Tracking (1% to +251 960909494)</h3>
+          <div class="table-wrap" id="commissionsList"></div>
+        </div>
+
+        <div class="panel-section" id="tabTelegram">
+          <h3>Telegram Products</h3>
+          <div class="admin-form">
+            <h4>Telegram Bot Setup</h4>
+            <div class="bot-status" id="telegramStatus">
+              <span id="telegramBotIndicator">&#128308; Checking...</span>
+              <span id="telegramChannelDisplay" style="color:var(--text-3);font-size:13px"></span>
+            </div>
+            <div class="field">
+              <label for="telegramBotToken">Bot Token</label>
+              <input type="password" id="telegramBotToken" placeholder="123456789:AA...">
+            </div>
+            <div class="field">
+              <label for="telegramChannelId">Channel ID (optional)</label>
+              <input type="text" id="telegramChannelId" placeholder="@channel or -100...">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="telegramStartBtn" onclick="telegramStartBot()">&#9654; Start Bot</button>
+              <button class="btn btn-reject" id="telegramStopBtn" onclick="telegramStopBot()">&#9632; Stop Bot</button>
+            </div>
+            <div class="status-msg" id="telegramActionStatus"></div>
+          </div>
+          <div class="admin-form">
+            <h4>Pending Products from Telegram</h4>
+            <button class="btn btn-primary" onclick="telegramRefreshPending()">&#8635; Refresh</button>
+          </div>
+          <div class="table-wrap" id="telegramPendingList"></div>
+        </div>
+
+        <div class="panel-section" id="tabNews">
+          <h3>News Management</h3>
+          <div class="admin-form">
+            <h4 id="newsFormTitle">Add News Post</h4>
+            <div class="field">
+              <label for="newsType">Type</label>
+              <select id="newsType" onchange="toggleNewsFields()">
+                <option value="article">Article</option>
+                <option value="photo">Photo</option>
+                <option value="video">Video</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newsTitle">Title</label>
+              <input type="text" id="newsTitle" placeholder="Post title">
+            </div>
+            <div class="field">
+              <label for="newsBody">Content</label>
+              <textarea id="newsBody" rows="4" placeholder="Article text / description"></textarea>
+            </div>
+            <div class="field" id="newsMediaField">
+              <label for="newsMedia">Photo / Video files <span style="color:var(--text-3);font-weight:400">(select one or more)</span></label>
+              <input type="file" id="newsMedia" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogg,.mov" multiple>
+            </div>
+            <div class="field" id="newsUrlField" style="display:none">
+              <label for="newsVideoUrl">Video URL (embed link)</label>
+              <input type="url" id="newsVideoUrl" placeholder="https://... or uploaded file" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="image-preview" id="newsPreview"><img alt="Preview"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-primary" id="newsAddBtn" onclick="addNews()">Publish News</button>
+              <button class="btn" id="newsCancelBtn" onclick="cancelEditNews()" style="display:none">Cancel Edit</button>
+              <span id="newsEditingHint" style="color:var(--blue);font-size:12px;display:none">Editing post — save to apply changes</span>
+            </div>
+            <div class="status-msg" id="newsStatus"></div>
+          </div>
+          <div class="admin-form">
+            <h4>Published News</h4>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <button class="btn btn-primary" onclick="loadNews()">&#8635; Refresh</button>
+            </div>
+            <div class="table-wrap" id="newsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="display:none">
+    <div class="footer-inner">
+      <div class="footer-badges">
+        <span class="badge-chip">Product data by Open Icecat</span>
+        <span class="badge-chip">Telebirr Payment</span>
+        <span class="badge-chip">EFDA Licensed</span>
+      </div>
+      <p>&copy; 2026 Aman Pharma. All rights reserved. | Trusted Medical Supplier &amp; Wholesaler</p>
+    </div>
+  </footer>
+
+<script>
+    window.addEventListener('error', function(e) { console.error('GLOBAL:', e.message, e.filename+':'+e.lineno); });
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    document.getElementById('addImage').addEventListener('change', function() {
+      const preview = document.getElementById('addImagePreview');
+      const img = preview.querySelector('img');
+      if (this.files && this.files[0]) {
+        preview.style.display = 'block';
+        img.src = URL.createObjectURL(this.files[0]);
+      } else {
+        preview.style.display = 'none';
+        img.src = '';
+      }
+    });
+
+    const API = '/api';
+    let adminBroadcast = null;
+    try { adminBroadcast = new BroadcastChannel('aman_auth'); } catch (_) {}
+
+    function broadcast(type, email, userId) {
+      try { if (adminBroadcast) adminBroadcast.postMessage({ type, email, userId }); } catch (_) {}
+    }
+
+    // ==================== CONTROL AUTH ====================
+    const CONTROL_TOKEN_KEY = 'amanControlToken';
+    function getAdminToken() { return localStorage.getItem(CONTROL_TOKEN_KEY); }
+    function setAdminToken(t) { if (t) localStorage.setItem(CONTROL_TOKEN_KEY, t); else localStorage.removeItem(CONTROL_TOKEN_KEY); }
+
+    function toggleAdminPassword() {
+      const input = document.getElementById('adminPassword');
+      const btn = document.getElementById('adminPassToggle');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '\u{1F648}' : '\u{1F441}';
+      btn.title = show ? 'Hide password' : 'Show password';
+    }
+
+    async function adminLogin() {
+      const btn = document.getElementById('adminLoginBtn');
+      const err = document.getElementById('adminLoginErr');
+      const username = document.getElementById('adminUsername').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      if (!username || !password) {
+        err.style.display = 'block'; err.textContent = 'Please enter username and password';
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Signing in...';
+      err.style.display = 'none';
+      try {
+        const res = await fetch(API + '/auth/control-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        setAdminToken(data.token);
+        document.getElementById('adminLoginCard').style.display = 'none';
+        document.querySelector('.navbar').style.display = '';
+        document.querySelector('footer').style.display = '';
+        document.getElementById('storeSection').style.display = 'block';
+        document.getElementById('adminLogoutBtn').style.display = 'inline-block';
+        loadUsers();
+      } catch (e) {
+        err.style.display = 'block';
+        err.textContent = e.message || 'Network error';
+      }
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+
+    async function adminLogout() {
+      const token = getAdminToken();
+      if (token) {
+        try { await fetch(API + '/auth/admin-logout', { method: 'POST', headers: { 'x-admin-token': token } }); } catch (_) {}
+      }
+      setAdminToken(null);
+      document.getElementById('storeSection').style.display = 'none';
+      document.getElementById('adminLogoutBtn').style.display = 'none';
+      document.getElementById('adminLoginCard').style.display = '';
+      document.querySelector('.navbar').style.display = 'none';
+      document.querySelector('footer').style.display = 'none';
+      document.getElementById('adminUsername').value = '';
+      document.getElementById('adminPassword').value = '';
+    }
+
+    async function checkAdminAuth() {
+      const token = getAdminToken();
+      if (!token) {
+        document.getElementById('adminLoginCard').style.display = '';
+        document.querySelector('.navbar').style.display = 'none';
+        document.querySelector('footer').style.display = 'none';
+        document.getElementById('storeSection').style.display = 'none';
+        return;
+      }
+      try {
+        const res = await fetch(API + '/auth/admin-verify', {
+          method: 'POST',
+          headers: { 'x-admin-token': token }
+        });
+        const data = await res.json();
+        if (data.valid) {
+          document.getElementById('adminLoginCard').style.display = 'none';
+          document.querySelector('.navbar').style.display = '';
+          document.querySelector('footer').style.display = '';
+          document.getElementById('storeSection').style.display = 'block';
+          document.getElementById('adminLogoutBtn').style.display = 'inline-block';
+          loadUsers();
+        } else {
+          setAdminToken(null);
+          document.getElementById('adminLoginCard').style.display = '';
+          document.querySelector('.navbar').style.display = 'none';
+          document.querySelector('footer').style.display = 'none';
+          document.getElementById('storeSection').style.display = 'none';
+        }
+      } catch (_) {
+        document.getElementById('adminLoginCard').style.display = '';
+        document.querySelector('.navbar').style.display = 'none';
+        document.querySelector('footer').style.display = 'none';
+        document.getElementById('storeSection').style.display = 'none';
+      }
+    }
+
+    document.getElementById('adminUsername').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') adminLogin();
+    });
+    document.getElementById('adminPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') adminLogin();
+    });
+
+    // ==================== API HELPERS ====================
+    async function apiFetch(path, opts = {}) {
+      const token = getAdminToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['x-admin-token'] = token;
+      const res = await fetch(API + path, { ...opts, headers });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error || 'Request failed');
+      }
+      return res.json();
+    }
+
+    // ==================== CONTROL PANEL ====================
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.admin-panel .panel-section').forEach(s => s.classList.remove('active'));
+      const tabId = 'tab' + tab.charAt(0).toUpperCase() + tab.slice(1);
+      document.getElementById(tabId).classList.add('active');
+      if (tab === 'orders') loadOrders();
+      if (tab === 'users') loadUsers();
+      if (tab === 'telegram') { telegramRefreshStatus(); telegramRefreshPending(); }
+      if (tab === 'commissions') loadCommissions();
+      if (tab === 'products') loadManageProducts();
+      if (tab === 'add') refreshKnownProductNames();
+      if (tab === 'cnet') loadCnetSettings();
+      if (tab === 'news') loadNews();
+    }
+
+    async function importFromIcecat() {
+      const ean = document.getElementById('icecatEan').value.trim();
+      const status = document.getElementById('icecatStatus');
+      const btn = document.getElementById('icecatBtn');
+      if (!ean) { status.className = 'status-msg error'; status.textContent = 'Please enter a GTIN/EAN'; return; }
+      btn.disabled = true; btn.textContent = 'Importing...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        const data = await apiFetch('/icecat/sync-gtin', { method: 'POST', body: JSON.stringify({ ean }) });
+        status.className = 'status-msg success';
+        status.textContent = data.message || 'Imported successfully!';
+        document.getElementById('icecatEan').value = '';
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Import';
+    }
+
+    async function addProduct() {
+      const name = document.getElementById('addName').value.trim();
+      const category = document.getElementById('addCategory').value;
+      const price = parseFloat(document.getElementById('addPrice').value);
+      const stock = parseInt(document.getElementById('addStock').value) || 50;
+      const imageInput = document.getElementById('addImage');
+      const description = document.getElementById('addDesc').value.trim();
+      const status = document.getElementById('addStatus');
+      const btn = document.getElementById('addBtn');
+      if (!name || !price) { status.className = 'status-msg error'; status.textContent = 'Name and price required'; return; }
+      if (productNameExists(name)) {
+        status.className = 'status-msg error';
+        status.textContent = 'A product with this name already exists';
+        checkProductName();
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Adding...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        const fd = new FormData();
+        fd.append('name', name);
+        fd.append('category', category);
+        fd.append('price', String(price));
+        fd.append('stock', String(stock));
+        fd.append('description', description || '');
+        if (imageInput.files && imageInput.files[0]) fd.append('image', imageInput.files[0]);
+        const res = await fetch(API + '/products', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to add product');
+        status.className = 'status-msg success';
+        status.textContent = 'Added "' + name + '" to store';
+        knownProductNames.add(name.trim().toLowerCase());
+        document.getElementById('addName').value = ''; document.getElementById('addPrice').value = '';
+        document.getElementById('addDesc').value = ''; document.getElementById('addStock').value = '50';
+        imageInput.value = '';
+        document.getElementById('addImagePreview').style.display = 'none';
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Add Product';
+    }
+
+    let allManageProducts = [];
+
+    let knownProductNames = new Set();
+
+    async function refreshKnownProductNames() {
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/products', { headers: { 'x-admin-token': token || '' } });
+        if (!res.ok) return;
+        const list = await res.json();
+        knownProductNames = new Set(list.map(p => String(p.name || '').trim().toLowerCase()));
+      } catch (e) {}
+    }
+
+    function productNameExists(name) {
+      return knownProductNames.has(String(name || '').trim().toLowerCase());
+    }
+
+    function checkProductName() {
+      const name = document.getElementById('addName').value;
+      const hint = document.getElementById('addNameHint');
+      if (name && productNameExists(name)) {
+        hint.textContent = 'A product with this name already exists';
+        hint.style.display = '';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+
+    async function loadManageProducts() {
+      const container = document.getElementById('productsList');
+      container.innerHTML = '<p style="color:var(--text-muted)">Loading products...</p>';
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/products', { headers: { 'x-admin-token': token || '' } });
+        if (!res.ok) throw new Error('Failed to load products');
+        allManageProducts = await res.json();
+        renderManageProducts(allManageProducts);
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Error: ' + esc(e.message) + '</p>';
+      }
+    }
+
+    function filterManageProducts() {
+      const q = document.getElementById('productSearchInput').value.toLowerCase();
+      const filtered = allManageProducts.filter(p =>
+        p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)
+      );
+      renderManageProducts(filtered);
+    }
+
+    function renderManageProducts(list) {
+      const container = document.getElementById('productsList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color:var(--text-muted)">No products found.</p>';
+        return;
+      }
+      container.innerHTML = '<table class="orders-table"><thead><tr><th>ID</th><th>Icon</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody>' +
+        list.map(p => '<tr>' +
+          '<td>' + p.id + '</td>' +
+          '<td style="font-size:20px">' + (p.icon && (p.icon.startsWith('http') || p.icon.startsWith('/uploads/'))
+            ? '<img src="' + esc(p.icon) + '" style="width:32px;height:32px;border-radius:6px;object-fit:cover">'
+            : esc(p.icon || '\u{1F4E6}')) + '</td>' +
+          '<td><strong>' + esc(p.name) + '</strong></td>' +
+          '<td><span class="tag ' + esc(p.category) + '">' + esc(p.category) + '</span></td>' +
+          '<td>' + Number(p.price).toLocaleString() + ' ETB</td>' +
+          '<td style="color:' + (p.stock > 10 ? 'var(--green)' : p.stock > 0 ? '#f59e0b' : '#ef4444') + ';font-weight:600">' + p.stock + '</td>' +
+        '</tr>').join('') +
+        '</tbody></table>';
+    }
+
+    function toggleCnetPassword() {
+      const input = document.getElementById('cnetPassword');
+      const btn = document.getElementById('cnetPassToggle');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '\u{1F648}' : '\u{1F441}';
+      btn.title = show ? 'Hide password' : 'Show password';
+    }
+
+    async function loadCnetSettings() {
+      const status = document.getElementById('cnetSettingsStatus');
+      try {
+        const data = await apiFetch('/cnet/settings');
+        document.getElementById('cnetApiUrl').value = data.apiUrl || '';
+        document.getElementById('cnetUsername').value = data.username || '';
+        document.getElementById('cnetCompanyId').value = data.companyId || '';
+        document.getElementById('cnetPassword').value = '';
+        document.getElementById('cnetPassword').placeholder = data.hasPassword ? '\u2022\u2022\u2022\u2022\u2022\u2022 (leave blank to keep)' : 'CNET API password';
+        if (status) { status.className = 'status-msg'; status.textContent = data.configured ? 'Configured and ready to sync.' : 'Not configured yet. Enter your API keys and save.'; }
+      } catch (e) {
+        if (status) { status.className = 'status-msg error'; status.textContent = 'Failed to load settings: ' + e.message; }
+      }
+    }
+
+    async function saveCnetSettings() {
+      const status = document.getElementById('cnetSettingsStatus');
+      const btn = document.getElementById('cnetSaveBtn');
+      const apiUrl = document.getElementById('cnetApiUrl').value.trim();
+      const username = document.getElementById('cnetUsername').value.trim();
+      const password = document.getElementById('cnetPassword').value;
+      const companyId = document.getElementById('cnetCompanyId').value.trim();
+      if (!apiUrl || !username) { status.className = 'status-msg error'; status.textContent = 'API URL and username are required'; return; }
+      btn.disabled = true; btn.textContent = 'Saving...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        const data = await apiFetch('/cnet/settings', {
+          method: 'POST',
+          body: JSON.stringify({ apiUrl, username, password, companyId })
+        });
+        status.className = 'status-msg success';
+        status.textContent = 'API keys saved successfully';
+        loadCnetSettings();
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Save API Keys';
+    }
+
+    async function testCnetConnection() {
+      const status = document.getElementById('cnetSettingsStatus');
+      const btn = document.getElementById('cnetTestBtn');
+      btn.disabled = true; btn.textContent = 'Testing...';
+      status.className = 'status-msg'; status.textContent = 'Testing connection...';
+      try {
+        const data = await apiFetch('/cnet/test', { method: 'POST' });
+        status.className = data.success ? 'status-msg success' : 'status-msg error';
+        status.textContent = data.message || 'Connection test finished';
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Test Connection';
+    }
+
+    async function syncFromCnet() {
+      const btn = document.getElementById('cnetSyncBtn');
+      const status = document.getElementById('cnetStatus');
+      btn.disabled = true; btn.textContent = 'Syncing...';
+      status.className = 'status-msg'; status.textContent = 'Connecting to CNET...';
+      try {
+        const data = await apiFetch('/cnet/sync', { method: 'POST' });
+        status.className = 'status-msg success';
+        status.textContent = data.message || 'Sync complete';
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Sync Now';
+    }
+
+    function validateCsvFile(input) {
+      const status = document.getElementById('csvStatus');
+      if (!input.files.length) return;
+      const file = input.files[0];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext !== 'csv') {
+        status.className = 'status-msg error';
+        status.textContent = 'Please select a .csv file';
+        input.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        status.className = 'status-msg error';
+        status.textContent = 'File too large. Maximum size is 5 MB (' + (file.size / 1024 / 1024).toFixed(1) + ' MB selected)';
+        input.value = '';
+        return;
+      }
+      if (file.size === 0) {
+        status.className = 'status-msg error';
+        status.textContent = 'File is empty';
+        input.value = '';
+        return;
+      }
+      status.className = 'status-msg';
+      status.textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB) ready to import';
+    }
+
+    async function importCsv() {
+      const fileInput = document.getElementById('csvFileInput');
+      const status = document.getElementById('csvStatus');
+      const btn = document.getElementById('csvImportBtn');
+      if (!fileInput.files.length) { status.className = 'status-msg error'; status.textContent = 'Please select a CSV file'; return; }
+      const file = fileInput.files[0];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext !== 'csv') { status.className = 'status-msg error'; status.textContent = 'Only .csv files are allowed'; return; }
+      if (file.size > 5 * 1024 * 1024) { status.className = 'status-msg error'; status.textContent = 'File too large. Maximum size is 5 MB'; return; }
+      if (file.size === 0) { status.className = 'status-msg error'; status.textContent = 'File is empty'; return; }
+      btn.disabled = true; btn.textContent = 'Importing...';
+      status.className = 'status-msg'; status.textContent = 'Uploading ' + file.name + '...';
+      status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        const form = new FormData();
+        form.append('file', file, file.name);
+        const headers = {};
+        const token = getAdminToken();
+        if (token) headers['x-admin-token'] = token;
+        const res = await fetch('/api/cnet/import-csv', { method: 'POST', body: form, headers });
+        if (!res.ok) {
+          let errMsg = 'Import failed (HTTP ' + res.status + ')';
+          try {
+            const text = await res.text();
+            try { const d = JSON.parse(text); errMsg = d.error || errMsg; } catch { errMsg = text || errMsg; }
+          } catch {}
+          throw new Error(errMsg);
+        }
+        const data = await res.json();
+        status.className = 'status-msg success';
+        status.textContent = data.message || 'Import complete';
+        if (data.skipped > 0) {
+          status.textContent += ' \u26A0 ' + data.skipped + ' row' + (data.skipped !== 1 ? 's' : '') + ' skipped (missing name/invalid data)';
+        }
+        fileInput.value = '';
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message || 'Network error. Please check your connection and try again.';
+        console.error('CSV import error:', e);
+      }
+      btn.disabled = false; btn.textContent = 'Upload & Import';
+      status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ==================== ORDERS (read-only: no delete) ====================
+    async function loadOrders() {
+      const container = document.getElementById('ordersList');
+      try {
+        const data = await apiFetch('/orders');
+        const orders = data.orders || data;
+        if (!orders.length) { container.innerHTML = '<p style="color:var(--text-muted)">No orders yet.</p>'; return; }
+        container.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>Ref</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th>
+            </tr></thead>
+            <tbody>
+              ${orders.map(o => {
+                const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items || [];
+                return '<tr>' +
+                  '<td style="font-family:monospace">' + esc(o.ref || o.id || '-') + '</td>' +
+                  '<td>' + esc(o.customer_phone || o.phone || '-') + '</td>' +
+                  '<td>' + (items.length || 0) + ' items</td>' +
+                  '<td>ETB ' + (o.total || 0).toLocaleString() + '</td>' +
+                  '<td>' + esc(o.payment_method || o.method || '-') + '</td>' +
+                  '<td>' + (o.created_at ? new Date(o.created_at).toLocaleDateString() : '-') + '</td>' +
+                '</tr>';
+              }).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Failed to load orders</p>';
+      }
+    }
+
+    function deleteOrder() {
+      notify('Deleting orders is not permitted from the Control Panel.', { type: 'warn', title: 'Not Allowed' });
+    }
+
+    function deleteAllOrders() {
+      notify('Deleting orders is not permitted from the Control Panel.', { type: 'warn', title: 'Not Allowed' });
+    }
+
+    async function loadCommissions() {
+      const container = document.getElementById('commissionsList');
+      try {
+        const data = await apiFetch('/payments/commissions');
+        if (!data.length) { container.innerHTML = '<p style="color:var(--text-muted)">No commissions yet.</p>'; return; }
+        const total = data.reduce((s, c) => s + c.commission_amount, 0);
+        container.innerHTML = `
+          <p style="color:var(--text-secondary);margin-bottom:16px">Total commission owed: <strong>ETB ${total.toLocaleString()}</strong> to +251 960909494</p>
+          <table class="orders-table">
+            <thead><tr>
+              <th>Payment Ref</th><th>Total Amount</th><th>Commission (1%)</th><th>Phone</th><th>Status</th><th>Date</th>
+            </tr></thead>
+            <tbody>
+              ${data.map(c => '<tr>' +
+                '<td style="font-family:monospace">' + esc(c.payment_ref) + '</td>' +
+                '<td>ETB ' + (c.total_amount || 0).toLocaleString() + '</td>' +
+                '<td>ETB ' + (c.commission_amount || 0).toLocaleString() + '</td>' +
+                '<td>' + esc(c.commission_phone) + '</td>' +
+                '<td>' + esc(c.status) + '</td>' +
+                '<td>' + (c.created_at ? new Date(c.created_at).toLocaleDateString() : '-') + '</td>' +
+              '</tr>').join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Failed to load commissions</p>';
+      }
+    }
+
+    // ==================== USERS (read-only: no delete) ====================
+    async function loadUsers() {
+      const container = document.getElementById('usersList');
+      try {
+        const data = await apiFetch('/auth/users');
+        const users = data.users || [];
+        if (!users.length) { container.innerHTML = '<p style="color:var(--text-muted)">No users yet.</p>'; return; }
+        container.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>ID</th><th>Email</th><th>Phone</th><th>License</th><th>Status</th><th>Date</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+              ${users.map(u => {
+                const statusClass = u.status === 'approved' ? 'status-approved' : u.status === 'rejected' ? 'status-rejected' : 'status-pending';
+                const pending = u.status === 'pending';
+                const licenseLink = u.efda_license ? ('<a href="/uploads/' + esc(u.efda_license) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">View</a>') : '-';
+                return '<tr>' +
+                  '<td>' + u.id + '</td>' +
+                  '<td>' + esc(u.email) + '</td>' +
+                  '<td>' + esc(u.phone) + '</td>' +
+                  '<td>' + licenseLink + '</td>' +
+                  '<td><span class="' + statusClass + '">' + esc(u.status) + '</span></td>' +
+                  '<td style="font-size:12px">' + (u.created_at ? new Date(u.created_at).toLocaleDateString() : '-') + '</td>' +
+                  '<td>' + (pending
+                    ? '<button class="btn-approve" data-user-id="' + u.id + '" data-user-email="' + esc(u.email) + '">Approve</button> <button class="btn-reject" data-user-id="' + u.id + '" data-user-email="' + esc(u.email) + '">Reject</button>'
+                    : '<span style="color:var(--text-muted);font-size:12px">Processed</span>'
+                  ) + '</td>' +
+                '</tr>';
+              }).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Failed to load users: ' + esc(e.message) + '</p>';
+      }
+    }
+
+    document.getElementById('usersList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('.btn-approve, .btn-reject');
+      if (!btn) return;
+      const id = btn.dataset.userId;
+      const email = btn.dataset.userEmail;
+      const isApprove = btn.classList.contains('btn-approve');
+      btn.disabled = true;
+      btn.textContent = isApprove ? 'Approving...' : 'Rejecting...';
+      try {
+        const path = isApprove ? '/auth/users/' + id + '/approve' : '/auth/users/' + id + '/reject';
+        const data = await apiFetch(path, { method: 'POST' });
+        if (data.success) {
+          broadcast(isApprove ? 'user-approved' : 'user-rejected', email, id);
+          notify(isApprove ? 'User approved successfully!' : 'User rejected.', { type: isApprove ? 'success' : 'warn', title: isApprove ? 'Approved' : 'Rejected' });
+          loadUsers();
+        }
+      } catch (e) {
+        notify('Failed to ' + (isApprove ? 'approve' : 'reject') + ' user: ' + e.message, { type: 'error', title: 'Action Failed' });
+        btn.disabled = false;
+        btn.textContent = isApprove ? 'Approve' : 'Reject';
+      }
+    });
+
+    // ==================== TELEGRAM BOT ====================
+    async function telegramStartBot() {
+      const token = document.getElementById('telegramBotToken').value.trim();
+      const channelId = document.getElementById('telegramChannelId').value.trim();
+      const status = document.getElementById('telegramActionStatus');
+      const btn = document.getElementById('telegramStartBtn');
+      if (!token) { status.className = 'status-msg error'; status.textContent = 'Please enter a bot token'; return; }
+      btn.disabled = true; btn.textContent = 'Starting...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        const data = await apiFetch('/telegram/start', { method: 'POST', body: JSON.stringify({ token, channelId: channelId || null }) });
+        status.className = 'status-msg success';
+        status.textContent = data.message;
+        telegramRefreshStatus();
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Start Bot';
+    }
+
+    async function telegramStopBot() {
+      const status = document.getElementById('telegramActionStatus');
+      const btn = document.getElementById('telegramStopBtn');
+      btn.disabled = true; btn.textContent = 'Stopping...';
+      try {
+        const data = await apiFetch('/telegram/stop', { method: 'POST' });
+        status.className = 'status-msg success';
+        status.textContent = data.message;
+        telegramRefreshStatus();
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = 'Stop Bot';
+    }
+
+    async function telegramRefreshStatus() {
+      const indicator = document.getElementById('telegramBotIndicator');
+      const channelDisplay = document.getElementById('telegramChannelDisplay');
+      try {
+        const data = await apiFetch('/telegram/status');
+        if (data.running) {
+          indicator.innerHTML = '&#128994; Bot running';
+          indicator.style.color = 'var(--green)';
+          channelDisplay.textContent = data.channelId ? 'Channel: ' + data.channelId : 'Monitoring all messages';
+        } else {
+          indicator.innerHTML = '&#128308; Bot not running';
+          indicator.style.color = 'var(--text-muted)';
+          channelDisplay.textContent = '';
+        }
+      } catch (_) {}
+    }
+
+    async function telegramRefreshPending() {
+      const container = document.getElementById('telegramPendingList');
+      container.innerHTML = '<p style="color:var(--text-muted)">Loading...</p>';
+      try {
+        const products = await apiFetch('/telegram/pending');
+        if (!products.length) {
+          container.innerHTML = '<p style="color:var(--text-muted)">No pending products. Start the bot and post products in your channel.</p>';
+          return;
+        }
+        container.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Description</th><th>Source</th><th>Date</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+              ${products.map(p => {
+                const date = p.created_at ? new Date(p.created_at).toLocaleDateString() : '-';
+                const desc = (p.description || '').length > 60 ? esc(p.description).slice(0, 60) + '...' : esc(p.description || '-');
+                const sourcePreview = p.source_text ? esc(p.source_text.slice(0, 50)) + (p.source_text.length > 50 ? '...' : '') : '-';
+                return '<tr>' +
+                  '<td><strong>' + esc(p.name) + '</strong></td>' +
+                  '<td><span class="tag ' + esc(p.category) + '">' + esc(p.category) + '</span></td>' +
+                  '<td>ETB ' + (p.price || 0).toLocaleString() + '</td>' +
+                  '<td>' + (p.stock || 0) + '</td>' +
+                  '<td style="max-width:150px;font-size:12px;color:var(--text-secondary)">' + desc + '</td>' +
+                  '<td style="font-size:11px;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(p.source_text || '') + '">' + sourcePreview + '</td>' +
+                  '<td style="font-size:12px">' + date + '</td>' +
+                  '<td style="white-space:nowrap">' +
+                    '<button class="btn-approve" onclick="telegramApprove(' + p.id + ', this)">Approve</button> ' +
+                    '<button class="btn-reject" onclick="telegramReject(' + p.id + ', this)">Reject</button>' +
+                  '</td>' +
+                '</tr>';
+              }).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Failed to load: ' + esc(e.message) + '</p>';
+      }
+    }
+
+    async function telegramApprove(id, btn) {
+      btn.disabled = true; btn.textContent = 'Adding...';
+      try {
+        const data = await apiFetch('/telegram/approve/' + id, { method: 'POST' });
+        if (data.success) {
+          btn.textContent = '\u2713 Added';
+          btn.style.background = 'var(--green)';
+          telegramRefreshPending();
+        }
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Approve';
+        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
+      }
+    }
+
+    async function telegramReject(id, btn) {
+      if (!(await confirmDialog({ title: 'Reject Product', message: 'Reject this product? It will not be added to the store.', iconClass: 'warn', confirmLabel: 'Reject', cancelLabel: 'Cancel' }))) return;
+      btn.disabled = true; btn.textContent = 'Rejecting...';
+      try {
+        await apiFetch('/telegram/reject/' + id, { method: 'POST' });
+        telegramRefreshPending();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Reject';
+        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
+      }
+    }
+
+    // ==================== NEWS ====================
+    function toggleNewsFields() {
+      const type = document.getElementById('newsType').value;
+      const mediaField = document.getElementById('newsMediaField');
+      const urlField = document.getElementById('newsUrlField');
+      if (type === 'video') {
+        mediaField.style.display = '';
+        urlField.style.display = '';
+      } else {
+        mediaField.style.display = '';
+        urlField.style.display = 'none';
+      }
+    }
+
+    document.getElementById('newsMedia').addEventListener('change', function() {
+      const preview = document.getElementById('newsPreview');
+      const files = this.files;
+      if (files && files.length) {
+        preview.style.display = 'block';
+        const isVideo = /video|\.mp4|\.webm|\.ogg|\.mov/i.test(files[0].type + files[0].name);
+        if (isVideo) {
+          preview.innerHTML = '<p style="padding:10px;font-size:13px;color:var(--text-2)">&#127909; ' + esc(files[0].name) + '</p>';
+          return;
+        }
+        preview.innerHTML = '<img alt="Preview">';
+        preview.querySelector('img').src = URL.createObjectURL(files[0]);
+      } else {
+        preview.style.display = 'none';
+        preview.innerHTML = '<img alt="Preview">';
+      }
+    });
+
+    function newsMediaList(item) {
+      const urls = (item.mediaUrls && item.mediaUrls.length) ? item.mediaUrls : (item.media || '').split(',').filter(Boolean);
+      return urls.map(m => {
+        const isStorage = /^https?:/i.test(m);
+        return '<a href="' + esc(m) + '" target="_blank" style="color:var(--blue);text-decoration:underline;font-size:12px">' + (item.type === 'video' ? '&#127909; video' : '&#128444; view') + '</a>';
+      }).join(' ');
+    }
+
+    async function loadNews() {
+      const container = document.getElementById('newsList');
+      container.innerHTML = '<p style="color:var(--text-muted)">Loading news...</p>';
+      try {
+        const data = await apiFetch('/news');
+        if (!data.length) {
+          container.innerHTML = '<p style="color:var(--text-muted)">No news yet. Add your first post above.</p>';
+          return;
+        }
+        container.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>ID</th><th>Type</th><th>Title</th><th>Media</th><th>Date</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              ${data.map(n => '<tr>' +
+                '<td>' + n.id + '</td>' +
+                '<td><span class="tag ' + esc(n.type) + '">' + esc(n.type) + '</span></td>' +
+                '<td><strong>' + esc(n.title) + '</strong></td>' +
+                '<td>' + newsMediaList(n) + '</td>' +
+                '<td style="font-size:12px">' + (n.created_at ? new Date(n.created_at).toLocaleDateString() : '-') + '</td>' +
+                '<td><button class="btn-reject" onclick="editNews(' + n.id + ')" style="padding:4px 12px;font-size:11px;background:var(--blue);border-color:var(--blue)">Edit</button></td>' +
+              '</tr>').join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        container.innerHTML = '<p style="color:#ff4d4d">Error: ' + esc(e.message) + '</p>';
+      }
+    }
+
+    let editingNewsId = null;
+
+    async function addNews() {
+      const type = document.getElementById('newsType').value;
+      const title = document.getElementById('newsTitle').value.trim();
+      const body = document.getElementById('newsBody').value.trim();
+      const videoUrl = document.getElementById('newsVideoUrl').value.trim();
+      const files = document.getElementById('newsMedia').files;
+      const status = document.getElementById('newsStatus');
+      const btn = document.getElementById('newsAddBtn');
+      if (!title) { status.className = 'status-msg error'; status.textContent = 'Title is required'; return; }
+
+      if (editingNewsId == null && !files.length && !videoUrl) {
+        status.className = 'status-msg error'; status.textContent = 'Please add a file or video URL'; return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = editingNewsId != null ? 'Saving...' : 'Publishing...';
+      status.className = 'status-msg'; status.textContent = '';
+      try {
+        if (editingNewsId != null) {
+          const fd = new FormData();
+          fd.append('type', type);
+          fd.append('title', title);
+          fd.append('body', body);
+          if (videoUrl) fd.append('videoUrl', videoUrl);
+          for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
+          const res = await fetch(API + '/news/' + editingNewsId, {
+            method: 'PUT',
+            body: fd,
+            headers: { 'x-admin-token': getAdminToken() || '' }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to update news');
+          status.className = 'status-msg success';
+          status.textContent = 'News updated!';
+        } else {
+          const fd = new FormData();
+          fd.append('type', type);
+          fd.append('title', title);
+          fd.append('body', body);
+          if (videoUrl) fd.append('videoUrl', videoUrl);
+          for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
+          const res = await fetch(API + '/news', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to publish news');
+          status.className = 'status-msg success';
+          status.textContent = 'News published!';
+        }
+        document.getElementById('newsTitle').value = '';
+        document.getElementById('newsBody').value = '';
+        document.getElementById('newsVideoUrl').value = '';
+        document.getElementById('newsMedia').value = '';
+        document.getElementById('newsPreview').style.display = 'none';
+        document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+        cancelEditNews();
+        loadNews();
+      } catch (e) {
+        status.className = 'status-msg error';
+        status.textContent = e.message;
+      }
+      btn.disabled = false; btn.textContent = editingNewsId != null ? 'Save Changes' : 'Publish News';
+    }
+
+    async function editNews(id) {
+      try {
+        const data = await apiFetch('/news');
+        const item = data.find(n => n.id === id);
+        if (!item) { notify('Post not found', { type: 'error', title: 'Edit Failed' }); return; }
+        editingNewsId = id;
+        document.getElementById('newsFormTitle').textContent = 'Edit News Post (#' + id + ')';
+        document.getElementById('newsType').value = item.type || 'article';
+        document.getElementById('newsTitle').value = item.title || '';
+        document.getElementById('newsBody').value = item.body || '';
+        document.getElementById('newsVideoUrl').value = '';
+        document.getElementById('newsMedia').value = '';
+        document.getElementById('newsPreview').style.display = 'none';
+        document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+        toggleNewsFields();
+        const btn = document.getElementById('newsAddBtn');
+        btn.textContent = 'Save Changes';
+        document.getElementById('newsCancelBtn').style.display = '';
+        document.getElementById('newsEditingHint').style.display = '';
+        document.getElementById('newsStatus').className = 'status-msg';
+        document.getElementById('newsStatus').textContent = 'Current media is preserved. Pick a new file to replace it.';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        notify('Failed to load post: ' + e.message, { type: 'error', title: 'Edit Failed' });
+      }
+    }
+
+    function cancelEditNews() {
+      editingNewsId = null;
+      document.getElementById('newsFormTitle').textContent = 'Add News Post';
+      document.getElementById('newsType').value = 'article';
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsBody').value = '';
+      document.getElementById('newsVideoUrl').value = '';
+      document.getElementById('newsMedia').value = '';
+      document.getElementById('newsPreview').style.display = 'none';
+      document.getElementById('newsPreview').innerHTML = '<img alt="Preview">';
+      document.getElementById('newsAddBtn').textContent = 'Publish News';
+      document.getElementById('newsCancelBtn').style.display = 'none';
+      document.getElementById('newsEditingHint').style.display = 'none';
+      document.getElementById('newsStatus').textContent = '';
+      document.getElementById('newsStatus').className = 'status-msg';
+      toggleNewsFields();
+    }
+
+    function deleteNews() {
+      notify('Deleting news is not permitted from the Control Panel.', { type: 'warn', title: 'Not Allowed' });
+    }
+
+    function deleteAllNews() {
+      notify('Deleting news is not permitted from the Control Panel.', { type: 'warn', title: 'Not Allowed' });
+    }
+
+    // ==================== HAMBURGER ====================
+    const hamburger = document.getElementById('hamburger');
+    const navOverlay = document.getElementById('navOverlay');
+    const navBackdrop = document.getElementById('navBackdrop');
+    function closeNav() {
+      hamburger.classList.remove('active');
+      navOverlay.classList.remove('open');
+      navBackdrop.classList.remove('active');
+    }
+    if (hamburger) {
+      hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navOverlay.classList.toggle('open');
+        navBackdrop.classList.toggle('active');
+      });
+    }
+    if (navOverlay) {
+      navOverlay.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', closeNav);
+      });
+    }
+    if (navBackdrop) {
+      navBackdrop.addEventListener('click', closeNav);
+    }
+
+    // ==================== INIT ====================
+    checkAdminAuth();
+  
+</script>
+</body>
+</html>
