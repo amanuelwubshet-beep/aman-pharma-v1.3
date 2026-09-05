@@ -482,7 +482,22 @@
     cursor: pointer;
   }
   .product-modal .modal-qty button:hover { border-color: var(--accent); color: var(--accent); }
-  .product-modal .modal-qty span { font-weight: 700; min-width: 24px; text-align: center; }
+  .product-modal .modal-qty input {
+    width: 84px;
+    font-weight: 700;
+    font-size: 16px;
+    text-align: center;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .product-modal .modal-qty input::-webkit-outer-spin-button,
+  .product-modal .modal-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .product-modal .modal-qty input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
   .product-modal .modal-actions { display: flex; gap: 12px; }
   .product-modal .modal-actions .btn { flex: 1; padding: 13px; }
   .product-modal .btn-cart { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
@@ -568,7 +583,21 @@
     font-size: 15px;
   }
   .cart-item .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .cart-item .item-qty span { min-width: 18px; text-align: center; font-weight: 700; }
+  .cart-item .item-qty span, .cart-item .qty-input { min-width: 18px; text-align: center; font-weight: 700; }
+  .cart-item .qty-input {
+    width: 46px;
+    font-size: 14px;
+    padding: 5px 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .cart-item .qty-input::-webkit-outer-spin-button,
+  .cart-item .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .cart-item .qty-input:focus { border-color: var(--accent); }
   .cart-item .remove-btn {
     width: 28px; height: 28px;
     display: grid; place-items: center;
@@ -828,7 +857,7 @@
     <div class="modal-meta" id="pmMeta" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="modal-qty">
       <button onclick="modalQty(-1)">&#8722;</button>
-      <span id="pmQty">1</span>
+      <input type="number" id="pmQty" value="1" min="1" max="50" inputmode="numeric" onchange="modalQtyFromInput()">
       <button onclick="modalQty(1)">&#43;</button>
     </div>
     <div class="modal-actions">
@@ -1162,6 +1191,20 @@
       renderProducts();
     }
 
+    function cartQtyTyped(e, id) {
+      const input = e.target;
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      const stockMax = Math.min(item.stock || 50, 50);
+      let val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      else val = Math.min(val, stockMax);
+      item.qty = val;
+      input.value = val;
+      saveCart();
+      renderProducts();
+    }
+
     function removeFromCart(id) {
       cart = cart.filter(c => c.id !== id);
       localStorage.setItem('amanCart', JSON.stringify(cart));
@@ -1190,7 +1233,7 @@
       document.getElementById('pmStock').innerHTML = p.stock > 0
         ? 'Stock: <strong style="color:' + (p.stock > 10 ? 'var(--green)' : '#f59e0b') + '">' + p.stock + '</strong> available'
         : 'Stock: <strong style="color:#ef4444">Out of stock</strong>';
-      document.getElementById('pmQty').textContent = modalQuantity;
+      document.getElementById('pmQty').value = modalQuantity;
       document.getElementById('pmBuyBtn').disabled = p.stock <= 0;
       document.getElementById('pmCartBtn').disabled = p.stock <= 0;
       document.getElementById('productModalBackdrop').classList.add('active');
@@ -1206,7 +1249,15 @@
       if (!activeProduct) return;
       const max = activeProduct.stock > 0 ? Math.min(activeProduct.stock, 50) : 1;
       modalQuantity = Math.max(1, Math.min(modalQuantity + delta, max));
-      document.getElementById('pmQty').textContent = modalQuantity;
+      document.getElementById('pmQty').value = modalQuantity;
+    }
+
+    function modalQtyFromInput() {
+      if (!activeProduct) return;
+      const max = activeProduct.stock > 0 ? Math.min(activeProduct.stock, 50) : 1;
+      const val = parseInt(document.getElementById('pmQty').value, 10);
+      modalQuantity = isNaN(val) ? 1 : Math.max(1, Math.min(val, max));
+      document.getElementById('pmQty').value = modalQuantity;
     }
 
     function modalAddToCart() {
@@ -1256,7 +1307,7 @@
               </div>
               <div class="item-qty">
                 <button class="qty-btn qty-minus">−</button>
-                <span>${item.qty}</span>
+                <input class="qty-input" type="number" min="1" max="50" inputmode="numeric" value="${item.qty}" onchange="cartQtyTyped(event, ${esc(item.id)})">
                 <button class="qty-btn qty-plus">+</button>
                 <button class="remove-btn" title="Remove">✕</button>
               </div>
