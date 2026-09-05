@@ -391,50 +391,6 @@
   .btn-credit { background: rgba(245, 158, 11, 0.12); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
   .btn-credit:hover { background: rgba(245, 158, 11, 0.22); }
 
-  .account-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.95);
-    z-index: 1001;
-    width: min(440px, 92vw);
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #e0e0e0);
-    border-radius: 18px;
-    padding: 26px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s, transform 0.25s;
-  }
-  .account-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-  .account-modal .modal-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--border, #e0e0e0);
-    background: var(--bg, #fff);
-    color: var(--text-2, #555);
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .account-modal .modal-close:hover { color: var(--danger, #f87171); border-color: var(--danger, #f87171); }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(3px);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s;
-  }
-  .modal-backdrop.active { opacity: 1; visibility: visible; }
-
   .search-input {
     width: 100%;
     background: var(--bg);
@@ -690,26 +646,6 @@
           <div class="table-wrap" id="ordersList"></div>
           <div style="margin-top:16px">
             <button class="btn-reject" onclick="deleteAllOrders()" style="padding:6px 16px;font-size:12px">Delete All Orders</button>
-          </div>
-        </div>
-
-        <!-- Approve order with account details dialog -->
-        <div class="modal-backdrop" id="accountModalBackdrop" onclick="closeAccountModal()"></div>
-        <div class="account-modal" id="accountModal">
-          <button class="modal-close" onclick="closeAccountModal()">&#10005;</button>
-          <h3 style="font-size:20px;margin-bottom:6px">Approve Order</h3>
-          <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:18px">Enter the account number the customer should pay into. This approves the order and sends the details via SMS.</p>
-          <div class="field" style="margin-bottom:14px">
-            <label for="accountNumberInput">Account Number</label>
-            <input type="text" id="accountNumberInput" placeholder="e.g. CBE 1000 2345678">
-          </div>
-          <div class="field" style="margin-bottom:20px">
-            <label for="accountMessageInput">Instructions <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
-            <input type="text" id="accountMessageInput" placeholder="e.g. Send the payment receipt to this number...">
-          </div>
-          <div class="admin-form" style="justify-content:flex-end">
-            <button class="btn btn-ghost" onclick="closeAccountModal()">Cancel</button>
-            <button class="btn btn-primary" onclick="submitAccountApprove()">Approve &amp; Send</button>
           </div>
         </div>
 
@@ -1329,14 +1265,9 @@
                     (o.account_message ? '<div style="font-size:11px">' + esc(o.account_message) + '</div>' : '') +
                     '</div>'
                   : '';
-                let actions = '';
-                if (o.status === 'pending') {
-                  actions = '<button class="btn-approve" onclick="approveOrder(' + o.id + ')">Approve</button> ' +
-                    '<button class="btn-reject" onclick="setOrderStatus(' + o.id + ', \'rejected\')">Reject</button>';
-                } else {
-                  actions = '<button class="btn-paid" onclick="setOrderStatus(' + o.id + ', \'paid\')" ' + (o.status === 'paid' ? 'style="opacity:0.5;pointer-events:none"' : '') + '>Mark Paid</button> ' +
-                    '<button class="btn-credit" onclick="setOrderStatus(' + o.id + ', \'credit\')" ' + (o.status === 'credit' ? 'style="opacity:0.5;pointer-events:none"' : '') + '>Mark Credit</button>';
-                }
+                const actions =
+                  '<button class="btn-paid" onclick="setOrderStatus(' + o.id + ', \'paid\')"' + (o.status === 'paid' ? ' style="opacity:0.5;pointer-events:none"' : '') + '>Mark Paid</button> ' +
+                  '<button class="btn-credit" onclick="setOrderStatus(' + o.id + ', \'credit\')"' + (o.status === 'credit' ? ' style="opacity:0.5;pointer-events:none"' : '') + '>Mark Credit</button>';
                 return '<tr>' +
                   '<td style="font-family:monospace">' + esc(o.ref || o.id || '-') + accountHtml + '</td>' +
                   '<td>' + (phone || '-') + '<br><a href="' + telHref + '" style="color:var(--accent);font-size:12px">&#128222; Call</a>' + noteHtml + '</td>' +
@@ -1351,51 +1282,6 @@
           </table>`;
       } catch (e) {
         container.innerHTML = '<p style="color:#ff4d4d">Failed to load orders</p>';
-      }
-    }
-
-    // Account-number approve modal
-    let pendingApproveId = null;
-
-    function approveOrder(id) {
-      pendingApproveId = id;
-      document.getElementById('accountNumberInput').value = '';
-      document.getElementById('accountMessageInput').value = '';
-      openAccountModal();
-    }
-
-    function openAccountModal() {
-      document.getElementById('accountModalBackdrop').classList.add('active');
-      document.getElementById('accountModal').classList.add('open');
-      setTimeout(() => document.getElementById('accountNumberInput').focus(), 60);
-    }
-
-    function closeAccountModal() {
-      document.getElementById('accountModalBackdrop').classList.remove('active');
-      document.getElementById('accountModal').classList.remove('open');
-      pendingApproveId = null;
-    }
-
-    async function submitAccountApprove() {
-      const accountNumber = document.getElementById('accountNumberInput').value.trim();
-      const accountMessage = document.getElementById('accountMessageInput').value.trim();
-      if (!accountNumber) { notify('Please enter an account number.', { type: 'warn', title: 'Missing account number' }); return; }
-      if (pendingApproveId == null) return;
-      const id = pendingApproveId;
-      try {
-        const token = getAdminToken();
-        const res = await fetch(API + '/orders/' + id + '/account', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-token': token || '' },
-          body: JSON.stringify({ account_number: accountNumber, account_message: accountMessage })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to approve order');
-        notify('Order approved and account details sent.', { type: 'success', title: 'Approved' });
-        closeAccountModal();
-        loadOrders();
-      } catch (e) {
-        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
       }
     }
 

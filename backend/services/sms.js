@@ -121,7 +121,7 @@ async function sendOrderConfirmation(order) {
     + 'Ref: ' + order.ref + '\n'
     + '---\n' + items + '\n---\n'
     + 'Total: ETB ' + order.total + '\n\n'
-    + 'Your order has been placed. We will contact you with the account details to send the payment once your order is confirmed.\n'
+    + 'Your order has been received and accepted. We will contact you with the payment details soon.\n'
     + 'Thank you!\n'
     + 'Aman Pharma - Hawassa, Ethiopia';
 

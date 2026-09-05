@@ -19,6 +19,16 @@
 
 ## STATUS (saved 2026-09-05)
 
+### LATEST — Orders are auto-accepted; admin only marks paid/credit (2026-09-05)
+- New orders are **accepted automatically** — no admin approval step. `orders.js` POST now inserts with status `approved`, reserves stock immediately, and fires the admin + customer SMS.
+- Removed the approve-with-account-number flow:
+  - `POST /api/orders/:id/account` endpoint deleted.
+  - "Approve Order" dialog removed from `admin.html` and `control.html` (dead CSS removed, `.btn-approve` kept for user/telegram approval).
+  - Orders table now always shows **Mark Paid** and **Mark Credit** buttons.
+- `sendOrderConfirmation` SMS text updated (no longer says "once your order is confirmed").
+- `store.html` confirmation text updated: "Your order is accepted, and we will contact you with the payment details."
+- Verified end-to-end: order → status `approved`, stock reserved (200→199), paid/credit updates work, test order cleaned up, stock restored to 200.
+
 ### DONE — Backend
 - `backend/db.js`
   - Orders table now includes `account_number TEXT DEFAULT ''` and `account_message TEXT DEFAULT ''`
@@ -58,7 +68,7 @@
 ### Notes / gotchas
 - API auth: `apiFetch()` in admin/control auto-sends the `x-admin-token` (shared admin session from either login). Control token works for the new endpoints.
 - `notifications.js` routes still use `adminRequired`, so customer-side SMS goes through the new server-side calls in `orders.js` (not via those routes).
-- SMS provider is `mock` by default, so no real SMS unless African's Talking is configured.
+- SMS provider is `mock` by default, so no real SMS unless African's Talking is configured (`SMS_PROVIDER=africastalking`, `AT_USERNAME`, `AT_API_KEY` in `backend/.env`). Admin notify phone is `SMS_NOTIFY_PHONE` (default +251911309608).
 - New columns already exist via migration in `db.js`/`init-db.js` (done) — no manual DB edit needed.
 
 ## Files touched this session

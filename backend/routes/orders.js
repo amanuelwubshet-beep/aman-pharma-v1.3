@@ -50,7 +50,11 @@ router.post('/', orderLimiter, async (req, res) => {
     const db = await getDb();
     const ref = 'OFFER-' + Date.now().toString(36).toUpperCase() + '-' + crypto.randomBytes(8).toString('hex').toUpperCase();
     db.run(`INSERT INTO orders (ref, customer_name, customer_phone, items, total, payment_method, status, customer_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [ref, customer_name || '', customer_phone || '', JSON.stringify(items), total || computedTotal, payment_method || 'offline', 'pending', customer_note || '']);
+      [ref, customer_name || '', customer_phone || '', JSON.stringify(items), total || computedTotal, payment_method || 'offline', 'approved', customer_note || '']);
+
+    const inserted = db.exec(`SELECT last_insert_rowid() AS id`);
+    const newId = inserted[0] ? inserted[0].values[0][0] : null;
+    if (newId) reserveStock(db, newId);
 
     markDirty();
 
@@ -61,7 +65,7 @@ router.post('/', orderLimiter, async (req, res) => {
       items,
       total: total || computedTotal,
       payment_method: payment_method || 'offline',
-      status: 'pending'
+      status: 'approved'
     };
     smsService.notifyNewOrder(order).catch(() => {});
     smsService.sendOrderConfirmation(order).catch(() => {});
@@ -126,44 +130,6 @@ router.get('/track/:ref', async (req, res) => {
     }
     res.json(order);
   } catch (err) {
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
-// Admin approves an order and sends the customer the account number to pay into
-router.post('/:id/account', adminRequired, async (req, res) => {
-  try {
-    const { account_number, account_message } = req.body;
-    if (!account_number || !String(account_number).trim()) {
-      return res.status(400).json({ error: 'Account number is required' });
-    }
-    const db = await getDb();
-    const orderRes = db.exec(`SELECT id, ref, customer_name, customer_phone, items, total, status, payment_method, payment_ref, account_number, account_message, customer_note, created_at FROM orders WHERE id=?`, [req.params.id]);
-    if (!orderRes[0] || !orderRes[0].values[0]) {
-      return res.status(404).json({ error: 'Order not found' });
-    }
-    const row = orderRes[0].values[0];
-    const cols = ['id','ref','customer_name','customer_phone','items','total','status','payment_method','payment_ref','account_number','account_message','customer_note','created_at'];
-    const orderObj = {};
-    row.forEach((v, i) => orderObj[cols[i]] = v);
-
-    db.run(`UPDATE orders SET status='approved', account_number=?, account_message=? WHERE id=?`,
-      [String(account_number).trim(), String(account_message || '').trim(), req.params.id]);
-    reserveStock(db, req.params.id);
-    markDirty();
-
-    smsService.sendAccountDetails({
-      ref: orderObj.ref,
-      customer_name: orderObj.customer_name,
-      customer_phone: orderObj.customer_phone,
-      total: orderObj.total,
-      account_number,
-      account_message: account_message || ''
-    }).catch(() => {});
-
-    res.json({ message: 'Order approved and account details sent' });
-  } catch (err) {
-    console.error('Order account error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
