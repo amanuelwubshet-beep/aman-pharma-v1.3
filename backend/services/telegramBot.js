@@ -210,8 +210,8 @@ async function approveProduct(id) {
     markDirty();
     return { success: false, error: 'A product with this name already exists' };
   }
-  db.run(`INSERT INTO products (name, category, icon, description, price, stock) VALUES (?, ?, ?, ?, ?, ?)`,
-    [product.name, product.category, '📦', product.description || '', product.price, product.stock || 0]);
+  db.run(`INSERT INTO products (name, category, icon, description, batch_number, expire_date, price, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [product.name, product.category, '📦', product.description || '', '', '', product.price, product.stock || 0]);
   markDirty();
   return { success: true, message: `Product "${product.name}" added to store` };
 }

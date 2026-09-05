@@ -29,8 +29,8 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   try {
     const db = await getDb();
-    const result = db.exec(`SELECT * FROM products ORDER BY id`);
-    const cols = ['id','name','category','icon','description','price','stock','created_at'];
+    const result = db.exec(`SELECT id, name, category, icon, description, price, ideal_price, stock, batch_number, expire_date, created_at FROM products ORDER BY id`);
+    const cols = ['id','name','category','icon','description','price','ideal_price','stock','batch_number','expire_date','created_at'];
     const products = result[0] ? result[0].values.map(r => {
       const obj = {};
       r.forEach((v, i) => obj[cols[i]] = v);
@@ -49,8 +49,9 @@ router.get('/', async (req, res) => {
 
 router.post('/', adminRequired, productUpload.single('image'), async (req, res) => {
   try {
-    const { name, category, description } = req.body;
-    const price = parseFloat(req.body.price);
+    const { name, category, description, batch_number, expire_date } = req.body;
+    const price = req.body.price != null ? parseFloat(req.body.price) : null;
+    const ideal_price = req.body.ideal_price != null ? parseFloat(req.body.ideal_price) : null;
     const stock = parseInt(req.body.stock) || 0;
     if (!name || typeof name !== 'string' || name.length > 200) {
       return res.status(400).json({ error: 'Name must be a string with max 200 characters' });
@@ -58,8 +59,11 @@ router.post('/', adminRequired, productUpload.single('image'), async (req, res) 
     if (description && description.length > 2000) {
       return res.status(400).json({ error: 'Description max 2000 characters' });
     }
-    if (isNaN(price) || price < 0 || !isFinite(price)) {
+    if (price != null && (isNaN(price) || price < 0 || !isFinite(price))) {
       return res.status(400).json({ error: 'Price must be a non-negative number' });
+    }
+    if (ideal_price != null && (isNaN(ideal_price) || ideal_price < 0 || !isFinite(ideal_price))) {
+      return res.status(400).json({ error: 'Ideal price must be a non-negative number' });
     }
     const icon = req.file ? await storage.uploadFromDisk(req.file) : '📦';
     const cleanName = name.trim();
@@ -68,8 +72,8 @@ router.post('/', adminRequired, productUpload.single('image'), async (req, res) 
     if (dup[0] && dup[0].values.length) {
       return res.status(400).json({ error: 'A product with this name already exists' });
     }
-    db.run(`INSERT INTO products (name, category, icon, description, price, stock) VALUES (?, ?, ?, ?, ?, ?)`,
-      [cleanName, category, icon, description || '', price, stock]);
+    db.run(`INSERT INTO products (name, category, icon, description, batch_number, expire_date, price, ideal_price, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [cleanName, category, icon, description || '', batch_number || '', expire_date || '', price, ideal_price, stock]);
     markDirty();
     const idResult = db.exec(`SELECT MAX(id) FROM products`);
     const id = idResult[0] && idResult[0].values[0] ? idResult[0].values[0][0] : 0;
@@ -85,8 +89,9 @@ router.post('/', adminRequired, productUpload.single('image'), async (req, res) 
 
 router.put('/:id', adminRequired, productUpload.single('image'), async (req, res) => {
   try {
-    const { name, category, description } = req.body;
+    const { name, category, description, batch_number, expire_date } = req.body;
     const price = req.body.price != null ? parseFloat(req.body.price) : null;
+    const ideal_price = req.body.ideal_price != null ? parseFloat(req.body.ideal_price) : null;
     const stock = req.body.stock != null ? parseInt(req.body.stock) : null;
     if (name && (typeof name !== 'string' || name.length > 200)) {
       return res.status(400).json({ error: 'Name must be a string with max 200 characters' });
@@ -96,6 +101,9 @@ router.put('/:id', adminRequired, productUpload.single('image'), async (req, res
     }
     if (price != null && (isNaN(price) || price < 0 || !isFinite(price))) {
       return res.status(400).json({ error: 'Price must be a non-negative number' });
+    }
+    if (ideal_price != null && (isNaN(ideal_price) || ideal_price < 0 || !isFinite(ideal_price))) {
+      return res.status(400).json({ error: 'Ideal price must be a non-negative number' });
     }
     const icon = req.file ? await storage.uploadFromDisk(req.file) : undefined;
     const db = await getDb();
@@ -107,11 +115,11 @@ router.put('/:id', adminRequired, productUpload.single('image'), async (req, res
       }
     }
     if (icon) {
-      db.run(`UPDATE products SET name=?, category=?, icon=?, description=?, price=?, stock=? WHERE id=?`,
-        [name, category, icon, description, price, stock, req.params.id]);
+      db.run(`UPDATE products SET name=?, category=?, icon=?, description=?, batch_number=?, expire_date=?, price=?, ideal_price=?, stock=? WHERE id=?`,
+        [name, category, icon, description, batch_number, expire_date, price, ideal_price, stock, req.params.id]);
     } else {
-      db.run(`UPDATE products SET name=?, category=?, description=?, price=?, stock=? WHERE id=?`,
-        [name, category, description, price, stock, req.params.id]);
+      db.run(`UPDATE products SET name=?, category=?, description=?, batch_number=?, expire_date=?, price=?, ideal_price=?, stock=? WHERE id=?`,
+        [name, category, description, batch_number, expire_date, price, ideal_price, stock, req.params.id]);
     }
     markDirty();
     res.json({ message: 'Product updated' });

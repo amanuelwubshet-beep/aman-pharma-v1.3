@@ -37,7 +37,10 @@ async function initDb() {
     category TEXT NOT NULL,
     icon TEXT DEFAULT '📦',
     description TEXT,
-    price REAL NOT NULL,
+    batch_number TEXT,
+    expire_date TEXT,
+    price REAL,
+    ideal_price REAL,
     stock INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
@@ -50,8 +53,11 @@ async function initDb() {
     items TEXT NOT NULL,
     total REAL NOT NULL,
     status TEXT DEFAULT 'pending',
-    payment_method TEXT DEFAULT 'telebirr',
+    payment_method TEXT DEFAULT 'offline',
     payment_ref TEXT,
+    account_number TEXT DEFAULT '',
+    account_message TEXT DEFAULT '',
+    customer_note TEXT DEFAULT '',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
@@ -103,7 +109,7 @@ async function initDb() {
   ];
 
   for (const p of seedProducts) {
-    db.run(`INSERT INTO products (name, category, icon, description, price, stock) VALUES (?, ?, ?, ?, ?, ?)`, p);
+    db.run(`INSERT INTO products (name, category, icon, description, batch_number, expire_date, price, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [...p.slice(0, 5), '', '', ...p.slice(5)]);
   }
   console.log(`  ${seedProducts.length} products seeded`);
 

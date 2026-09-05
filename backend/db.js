@@ -42,7 +42,7 @@ function seedProducts(handle) {
     ['IV Cannula 24G', 'consumable', '\uD83D\uDCE6', 'Sterile IV cannula box of 50', 950, 200],
   ];
   for (const p of rows) {
-    handle.run(`INSERT INTO products (name, category, icon, description, price, stock) VALUES (?, ?, ?, ?, ?, ?)`, p);
+    handle.run(`INSERT INTO products (name, category, icon, description, batch_number, expire_date, price, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [...p.slice(0, 5), '', '', ...p.slice(5)]);
   }
   console.log('Seeded ' + rows.length + ' default products');
 }
@@ -171,10 +171,26 @@ async function doInit() {
     category TEXT NOT NULL,
     icon TEXT DEFAULT '📦',
     description TEXT,
-    price REAL NOT NULL,
+    batch_number TEXT,
+    expire_date TEXT,
+    price REAL,
+    ideal_price REAL,
     stock INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
+
+  // Migration: add batch_number column if missing (for existing databases)
+  try {
+    db.run(`ALTER TABLE products ADD COLUMN batch_number TEXT`);
+  } catch (_) {} // column already exists
+  // Migration: add expire_date column if missing (for existing databases)
+  try {
+    db.run(`ALTER TABLE products ADD COLUMN expire_date TEXT`);
+  } catch (_) {} // column already exists
+  // Migration: add ideal_price column if missing (for existing databases)
+  try {
+    db.run(`ALTER TABLE products ADD COLUMN ideal_price REAL`);
+  } catch (_) {} // column already exists
 
   db.run(`CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -184,10 +200,24 @@ async function doInit() {
     items TEXT NOT NULL,
     total REAL NOT NULL,
     status TEXT DEFAULT 'pending',
-    payment_method TEXT DEFAULT 'telebirr',
+    payment_method TEXT DEFAULT 'offline',
     payment_ref TEXT,
+    account_number TEXT DEFAULT '',
+    account_message TEXT DEFAULT '',
+    customer_note TEXT DEFAULT '',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
+
+  // Migration: add account_number / account_message columns if missing (for existing databases)
+  try {
+    db.run(`ALTER TABLE orders ADD COLUMN account_number TEXT DEFAULT ''`);
+  } catch (_) {} // column already exists
+  try {
+    db.run(`ALTER TABLE orders ADD COLUMN account_message TEXT DEFAULT ''`);
+  } catch (_) {} // column already exists
+  try {
+    db.run(`ALTER TABLE orders ADD COLUMN customer_note TEXT DEFAULT ''`);
+  } catch (_) {} // column already exists
 
   db.run(`CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

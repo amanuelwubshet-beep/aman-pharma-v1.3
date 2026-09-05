@@ -133,8 +133,8 @@ async function syncToStore(db, markDirty) {
       db.run(`UPDATE products SET price=?, stock=?, description=?, icon=? WHERE name=?`,
         [p.price, p.stock, p.description, p.icon, p.name]);
     } else {
-      db.run(`INSERT INTO products (name, category, icon, description, price, stock) VALUES (?, ?, ?, ?, ?, ?)`,
-        [p.name, p.category, p.icon, p.description, p.price, p.stock]);
+      db.run(`INSERT INTO products (name, category, icon, description, batch_number, expire_date, price, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [p.name, p.category, p.icon, p.description, p.batch_number || '', p.expire_date || '', p.price, p.stock]);
     }
     imported++;
   }

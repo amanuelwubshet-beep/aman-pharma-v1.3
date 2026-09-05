@@ -108,4 +108,40 @@ async function sendCustomerReceipt(order) {
   return sendSms(phone, message);
 }
 
-module.exports = { sendSms, notifyNewOrder, sendCustomerReceipt, isConfigured };
+async function sendOrderConfirmation(order) {
+  const phone = order.customer_phone || '';
+  if (!phone || !isValidEthiopianPhone(phone)) {
+    return { success: false, error: 'Valid Ethiopian customer phone required' };
+  }
+  const items = parseItems(order.items)
+    .map(i => i.name + ' x' + i.qty + ' = ETB ' + (i.price * i.qty))
+    .join('\n');
+
+  const message = 'Aman Pharma - Order Received!\n'
+    + 'Ref: ' + order.ref + '\n'
+    + '---\n' + items + '\n---\n'
+    + 'Total: ETB ' + order.total + '\n\n'
+    + 'Your order has been placed. We will contact you with the account details to send the payment once your order is confirmed.\n'
+    + 'Thank you!\n'
+    + 'Aman Pharma - Hawassa, Ethiopia';
+
+  return sendSms(phone, message);
+}
+
+async function sendAccountDetails(order) {
+  const phone = order.customer_phone || '';
+  if (!phone || !isValidEthiopianPhone(phone)) {
+    return { success: false, error: 'Valid Ethiopian customer phone required' };
+  }
+  const message = 'Aman Pharma - Order ' + order.ref + ' CONFIRMED!\n'
+    + 'Total to pay: ETB ' + order.total + '\n\n'
+    + 'Please send the payment to:\n'
+    + 'Account: ' + (order.account_number || '') + '\n'
+    + 'Instructions: ' + (order.account_message || 'No instructions') + '\n\n'
+    + 'Reply or call us once the money is sent.\n'
+    + 'Aman Pharma - Hawassa, Ethiopia';
+
+  return sendSms(phone, message);
+}
+
+module.exports = { sendSms, notifyNewOrder, sendCustomerReceipt, sendOrderConfirmation, sendAccountDetails, isConfigured };

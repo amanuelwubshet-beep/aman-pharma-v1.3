@@ -380,6 +380,60 @@
   .status-approved { color: var(--green); font-weight: 600; }
   .status-rejected { color: var(--danger); font-weight: 600; }
   .status-pending { color: var(--accent-2); font-weight: 600; }
+  .status-paid { color: var(--green); font-weight: 600; }
+  .status-credit { color: #f59e0b; font-weight: 600; }
+  .status-shipped { color: #2563eb; font-weight: 600; }
+  .status-delivered { color: var(--green); font-weight: 600; }
+  .status-cancelled { color: var(--danger); font-weight: 600; }
+
+  .btn-paid { background: rgba(22, 163, 74, 0.12); color: var(--green); border: 1px solid rgba(22, 163, 74, 0.4); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+  .btn-paid:hover { background: rgba(22, 163, 74, 0.22); }
+  .btn-credit { background: rgba(245, 158, 11, 0.12); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+  .btn-credit:hover { background: rgba(245, 158, 11, 0.22); }
+
+  .account-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    z-index: 1001;
+    width: min(440px, 92vw);
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e0e0e0);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .account-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+  .account-modal .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border, #e0e0e0);
+    background: var(--bg, #fff);
+    color: var(--text-2, #555);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .account-modal .modal-close:hover { color: var(--danger, #f87171); border-color: var(--danger, #f87171); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s;
+  }
+  .modal-backdrop.active { opacity: 1; visibility: visible; }
 
   .search-input {
     width: 100%;
@@ -542,9 +596,9 @@
             <div class="status-msg" id="cnetStatus"></div>
           </div>
           <div class="admin-form">
-            <h4>Or Import from CSV</h4>
-            <p>Upload a CSV file with columns: name, category, price, stock, description. Maximum 5 MB.</p>
-            <input type="file" id="csvFileInput" accept=".csv" onchange="validateCsvFile(this)">
+            <h4>Or Import from CSV / Excel</h4>
+            <p>Upload a CSV or Excel (.xlsx) file with columns: name, category, price, stock, description, batch_number, expire_date. Rows without a price, stock, or batch number, and expired products, are skipped. Maximum 5 MB.</p>
+            <input type="file" id="csvFileInput" accept=".csv,.xlsx" onchange="validateCsvFile(this)">
             <button class="btn btn-primary" id="csvImportBtn" onclick="importCsv()">Upload &amp; Import</button>
             <div class="status-msg" id="csvStatus"></div>
           </div>
@@ -583,8 +637,12 @@
                 </select>
               </div>
               <div class="field">
-                <label for="addPrice">Price (ETB)</label>
+                <label for="addPrice">Price (ETB) <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
                 <input type="number" id="addPrice" placeholder="0.00" min="0" step="0.01">
+              </div>
+              <div class="field">
+                <label for="addIdealPrice">Ideal Price (ETB) <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+                <input type="number" id="addIdealPrice" placeholder="0.00" min="0" step="0.01">
               </div>
             </div>
             <div class="row-2">
@@ -593,13 +651,23 @@
                 <input type="number" id="addStock" value="50" min="0">
               </div>
               <div class="field">
+                <label for="addBatchNumber">Batch Number <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+                <input type="text" id="addBatchNumber" placeholder="e.g. BN-2026-001">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="addExpireDate">Expire Date <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+                <input type="date" id="addExpireDate">
+              </div>
+              <div class="field">
                 <label for="addImage">Product Image</label>
                 <input type="file" id="addImage" accept="image/*">
               </div>
             </div>
             <div class="image-preview" id="addImagePreview"><img alt="Preview"></div>
             <div class="field">
-              <label for="addDesc">Description</label>
+              <label for="addDesc">Description <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
               <textarea id="addDesc" rows="3" placeholder="Short description"></textarea>
             </div>
             <button class="btn btn-primary" id="addBtn" onclick="addProduct()">Add Product</button>
@@ -620,6 +688,26 @@
           <h3>Recent Orders</h3>
           <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px">Deleting orders is disabled in the Control Panel. Use the Admin Panel for destructive actions.</p>
           <div class="table-wrap" id="ordersList"></div>
+        </div>
+
+        <!-- Approve order with account details dialog -->
+        <div class="modal-backdrop" id="accountModalBackdrop" onclick="closeAccountModal()"></div>
+        <div class="account-modal" id="accountModal">
+          <button class="modal-close" onclick="closeAccountModal()">&#10005;</button>
+          <h3 style="font-size:20px;margin-bottom:6px">Approve Order</h3>
+          <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:18px">Enter the account number the customer should pay into. This approves the order and sends the details via SMS.</p>
+          <div class="field" style="margin-bottom:14px">
+            <label for="accountNumberInput">Account Number</label>
+            <input type="text" id="accountNumberInput" placeholder="e.g. CBE 1000 2345678">
+          </div>
+          <div class="field" style="margin-bottom:20px">
+            <label for="accountMessageInput">Instructions <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            <input type="text" id="accountMessageInput" placeholder="e.g. Send the payment receipt to this number...">
+          </div>
+          <div class="admin-form" style="justify-content:flex-end">
+            <button class="btn btn-ghost" onclick="closeAccountModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitAccountApprove()">Approve &amp; Send</button>
+          </div>
         </div>
 
         <div class="panel-section" id="tabCommissions">
@@ -896,13 +984,20 @@
     async function addProduct() {
       const name = document.getElementById('addName').value.trim();
       const category = document.getElementById('addCategory').value;
-      const price = parseFloat(document.getElementById('addPrice').value);
+      const priceEl = document.getElementById('addPrice');
+      const priceRaw = priceEl.value.trim();
+      const price = priceRaw ? parseFloat(priceRaw) : null;
+      const idealEl = document.getElementById('addIdealPrice');
+      const idealRaw = idealEl.value.trim();
+      const ideal_price = idealRaw ? parseFloat(idealRaw) : null;
       const stock = parseInt(document.getElementById('addStock').value) || 50;
       const imageInput = document.getElementById('addImage');
       const description = document.getElementById('addDesc').value.trim();
+      const batch_number = document.getElementById('addBatchNumber').value.trim();
+      const expire_date = document.getElementById('addExpireDate').value;
       const status = document.getElementById('addStatus');
       const btn = document.getElementById('addBtn');
-      if (!name || !price) { status.className = 'status-msg error'; status.textContent = 'Name and price required'; return; }
+      if (!name) { status.className = 'status-msg error'; status.textContent = 'Name is required'; return; }
       if (productNameExists(name)) {
         status.className = 'status-msg error';
         status.textContent = 'A product with this name already exists';
@@ -915,9 +1010,12 @@
         const fd = new FormData();
         fd.append('name', name);
         fd.append('category', category);
-        fd.append('price', String(price));
+        if (price != null) fd.append('price', String(price));
+        if (ideal_price != null) fd.append('ideal_price', String(ideal_price));
         fd.append('stock', String(stock));
         fd.append('description', description || '');
+        fd.append('batch_number', batch_number || '');
+        fd.append('expire_date', expire_date || '');
         if (imageInput.files && imageInput.files[0]) fd.append('image', imageInput.files[0]);
         const res = await fetch(API + '/products', { method: 'POST', body: fd, headers: { 'x-admin-token': getAdminToken() || '' } });
         const data = await res.json();
@@ -926,7 +1024,10 @@
         status.textContent = 'Added "' + name + '" to store';
         knownProductNames.add(name.trim().toLowerCase());
         document.getElementById('addName').value = ''; document.getElementById('addPrice').value = '';
+        document.getElementById('addIdealPrice').value = '';
         document.getElementById('addDesc').value = ''; document.getElementById('addStock').value = '50';
+        document.getElementById('addBatchNumber').value = '';
+        document.getElementById('addExpireDate').value = '';
         imageInput.value = '';
         document.getElementById('addImagePreview').style.display = 'none';
       } catch (e) {
@@ -993,7 +1094,7 @@
         container.innerHTML = '<p style="color:var(--text-muted)">No products found.</p>';
         return;
       }
-      container.innerHTML = '<table class="orders-table"><thead><tr><th>ID</th><th>Icon</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody>' +
+      container.innerHTML = '<table class="orders-table"><thead><tr><th>ID</th><th>Icon</th><th>Name</th><th>Category</th><th>Batch</th><th>Expire</th><th>Price</th><th>Ideal Price</th><th>Stock</th></tr></thead><tbody>' +
         list.map(p => '<tr>' +
           '<td>' + p.id + '</td>' +
           '<td style="font-size:20px">' + (p.icon && (p.icon.startsWith('http') || p.icon.startsWith('/uploads/'))
@@ -1001,7 +1102,10 @@
             : esc(p.icon || '\u{1F4E6}')) + '</td>' +
           '<td><strong>' + esc(p.name) + '</strong></td>' +
           '<td><span class="tag ' + esc(p.category) + '">' + esc(p.category) + '</span></td>' +
-          '<td>' + Number(p.price).toLocaleString() + ' ETB</td>' +
+          '<td>' + esc(p.batch_number || '-') + '</td>' +
+          '<td>' + esc(p.expire_date || '-') + '</td>' +
+          '<td>' + (p.price != null ? Number(p.price).toLocaleString() + ' ETB' : '-') + '</td>' +
+          '<td>' + (p.ideal_price != null ? Number(p.ideal_price).toLocaleString() + ' ETB' : '-') + '</td>' +
           '<td style="color:' + (p.stock > 10 ? 'var(--green)' : p.stock > 0 ? '#f59e0b' : '#ef4444') + ';font-weight:600">' + p.stock + '</td>' +
         '</tr>').join('') +
         '</tbody></table>';
@@ -1093,9 +1197,9 @@
       if (!input.files.length) return;
       const file = input.files[0];
       const ext = file.name.split('.').pop().toLowerCase();
-      if (ext !== 'csv') {
+      if (ext !== 'csv' && ext !== 'xlsx') {
         status.className = 'status-msg error';
-        status.textContent = 'Please select a .csv file';
+        status.textContent = 'Please select a .csv or .xlsx file';
         input.value = '';
         return;
       }
@@ -1119,10 +1223,10 @@
       const fileInput = document.getElementById('csvFileInput');
       const status = document.getElementById('csvStatus');
       const btn = document.getElementById('csvImportBtn');
-      if (!fileInput.files.length) { status.className = 'status-msg error'; status.textContent = 'Please select a CSV file'; return; }
+      if (!fileInput.files.length) { status.className = 'status-msg error'; status.textContent = 'Please select a CSV or Excel file'; return; }
       const file = fileInput.files[0];
       const ext = file.name.split('.').pop().toLowerCase();
-      if (ext !== 'csv') { status.className = 'status-msg error'; status.textContent = 'Only .csv files are allowed'; return; }
+      if (ext !== 'csv' && ext !== 'xlsx') { status.className = 'status-msg error'; status.textContent = 'Only .csv or .xlsx files are allowed'; return; }
       if (file.size > 5 * 1024 * 1024) { status.className = 'status-msg error'; status.textContent = 'File too large. Maximum size is 5 MB'; return; }
       if (file.size === 0) { status.className = 'status-msg error'; status.textContent = 'File is empty'; return; }
       btn.disabled = true; btn.textContent = 'Importing...';
@@ -1147,7 +1251,7 @@
         status.className = 'status-msg success';
         status.textContent = data.message || 'Import complete';
         if (data.skipped > 0) {
-          status.textContent += ' \u26A0 ' + data.skipped + ' row' + (data.skipped !== 1 ? 's' : '') + ' skipped (missing name/invalid data)';
+          status.textContent += ' \u26A0 ' + data.skipped + ' row' + (data.skipped !== 1 ? 's' : '') + ' skipped (missing name/price/stock/batch or expired)';
         }
         fileInput.value = '';
       } catch (e) {
@@ -1169,24 +1273,105 @@
         container.innerHTML = `
           <table class="orders-table">
             <thead><tr>
-              <th>Ref</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th>
+              <th>Ref</th><th>Customer</th><th>Items</th><th>Total Offer</th><th>Status</th><th>Date</th><th>Actions</th>
             </tr></thead>
             <tbody>
               ${orders.map(o => {
                 const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items || [];
+                const itemLines = items.map(it => esc(it.name || '') + (it.qty ? ' × ' + it.qty : '') + (it.price ? ' (ETB ' + Number(it.price).toLocaleString() + '/u)' : '')).join('<br>');
+                const statusClass = { approved: 'status-approved', rejected: 'status-rejected', pending: 'status-pending', paid: 'status-paid', credit: 'status-credit', shipped: 'status-shipped', delivered: 'status-delivered', cancelled: 'status-cancelled' }[o.status] || 'status-pending';
+                const accountHtml = (o.account_number || o.account_message)
+                  ? '<div style="margin-top:6px;font-size:11.5px;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:5px">' +
+                    '<div>Account: <b style="color:var(--text-2);font-family:monospace">' + esc(o.account_number || '-') + '</b></div>' +
+                    (o.account_message ? '<div style="font-size:11px">' + esc(o.account_message) + '</div>' : '') +
+                    '</div>'
+                  : '';
+                const noteHtml = o.customer_note ? '<div style="margin-top:4px;font-size:11.5px;color:var(--text-muted)">Note: ' + esc(o.customer_note) + '</div>' : '';
+                let actions = '';
+                if (o.status === 'pending') {
+                  actions = '<button class="btn-approve" onclick="approveOrder(' + o.id + ')">Approve</button> ' +
+                    '<button class="btn-reject" onclick="setOrderStatus(' + o.id + ', \'rejected\')">Reject</button>';
+                } else {
+                  actions = '<button class="btn-paid" onclick="setOrderStatus(' + o.id + ', \'paid\')" ' + (o.status === 'paid' ? 'style="opacity:0.5;pointer-events:none"' : '') + '>Mark Paid</button> ' +
+                    '<button class="btn-credit" onclick="setOrderStatus(' + o.id + ', \'credit\')" ' + (o.status === 'credit' ? 'style="opacity:0.5;pointer-events:none"' : '') + '>Mark Credit</button>';
+                }
                 return '<tr>' +
-                  '<td style="font-family:monospace">' + esc(o.ref || o.id || '-') + '</td>' +
-                  '<td>' + esc(o.customer_phone || o.phone || '-') + '</td>' +
-                  '<td>' + (items.length || 0) + ' items</td>' +
+                  '<td style="font-family:monospace">' + esc(o.ref || o.id || '-') + accountHtml + '</td>' +
+                  '<td>' + esc(o.customer_phone || o.phone || '-') + noteHtml + '</td>' +
+                  '<td style="font-size:12px">' + itemLines + '</td>' +
                   '<td>ETB ' + (o.total || 0).toLocaleString() + '</td>' +
-                  '<td>' + esc(o.payment_method || o.method || '-') + '</td>' +
+                  '<td><span class="' + statusClass + '">' + esc(o.status || 'pending') + '</span></td>' +
                   '<td>' + (o.created_at ? new Date(o.created_at).toLocaleDateString() : '-') + '</td>' +
+                  '<td>' + actions + '</td>' +
                 '</tr>';
               }).join('')}
             </tbody>
           </table>`;
       } catch (e) {
         container.innerHTML = '<p style="color:#ff4d4d">Failed to load orders</p>';
+      }
+    }
+
+    let pendingApproveId = null;
+
+    function approveOrder(id) {
+      pendingApproveId = id;
+      document.getElementById('accountNumberInput').value = '';
+      document.getElementById('accountMessageInput').value = '';
+      document.getElementById('accountModalBackdrop').classList.add('active');
+      document.getElementById('accountModal').classList.add('open');
+      setTimeout(() => document.getElementById('accountNumberInput').focus(), 60);
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModalBackdrop').classList.remove('active');
+      document.getElementById('accountModal').classList.remove('open');
+      pendingApproveId = null;
+    }
+
+    async function submitAccountApprove() {
+      const accountNumber = document.getElementById('accountNumberInput').value.trim();
+      const accountMessage = document.getElementById('accountMessageInput').value.trim();
+      if (!accountNumber) { notify('Please enter an account number.', { type: 'warn', title: 'Missing account number' }); return; }
+      if (pendingApproveId == null) return;
+      const id = pendingApproveId;
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/orders/' + id + '/account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token || '' },
+          body: JSON.stringify({ account_number: accountNumber, account_message: accountMessage })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to approve order');
+        notify('Order approved and account details sent.', { type: 'success', title: 'Approved' });
+        closeAccountModal();
+        loadOrders();
+      } catch (e) {
+        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
+      }
+    }
+
+    async function setOrderStatus(id, status) {
+      const labels = { rejected: 'Reject', paid: 'Mark Paid', credit: 'Mark Credit' };
+      const label = labels[status] || status;
+      const confirmMsg = status === 'rejected'
+        ? { title: 'Reject Request', message: 'Reject this offer request?', iconClass: 'error', confirmLabel: 'Reject', cancelLabel: 'Cancel' }
+        : { title: label, message: 'Mark this order as ' + (status === 'paid' ? 'paid' : 'credit (pay later)') + '?', iconClass: 'info', confirmLabel: label, cancelLabel: 'Cancel' };
+      if (!(await confirmDialog(confirmMsg))) return;
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/orders/' + id + '/status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token || '' },
+          body: JSON.stringify({ status })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update status');
+        notify('Order marked as ' + status + '.', { type: status === 'rejected' ? 'warn' : 'success', title: status === 'rejected' ? 'Rejected' : 'Done' });
+        loadOrders();
+      } catch (e) {
+        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
       }
     }
 

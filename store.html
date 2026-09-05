@@ -375,7 +375,10 @@
     overflow: hidden;
     min-height: 2.6em;
   }
+  .product-card .stock-line { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .product-card .stock-line .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
   .product-card .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
   .product-card .price {
     font-weight: 800;
     font-size: 16.5px;
@@ -386,8 +389,7 @@
     white-space: nowrap;
   }
   .product-card .price span { font-weight: 500; color: var(--text-3); font-size: 11.5px; }
-  .product-card .stock-line { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .product-card .stock-line .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+
 
   .product-card .tag {
     display: inline-block;
@@ -749,6 +751,7 @@
     .payment-box { padding: 20px; border-radius: 18px; }
     .payment-steps { gap: 6px; margin-bottom: 22px; flex-wrap: wrap; }
     .payment-steps span { padding: 6px 12px; font-size: 11.5px; }
+    .payment-methods { grid-template-columns: 1fr; }
     .page-summary h3 { font-size: 20px; }
     .footer-inner { padding: 0 16px; }
   }
@@ -786,6 +789,7 @@
       <div class="nav-links">
         <a href="index.html" class="btn btn-ghost">Home</a>
         <a href="news.html" class="btn btn-ghost">News</a>
+        <button class="btn btn-ghost" onclick="openTrackModal()">&#128269; Track Order</button>
         <button class="cart-btn" onclick="toggleCart()">&#128722; Cart <span class="count" id="cartCount">0</span></button>
         <button class="btn btn-danger-ghost" id="signoutBtn" onclick="localStorage.removeItem('amanUser');localStorage.removeItem('amanCart');window.location.href='signin.html'">&#10007; Sign Out</button>
       </div>
@@ -807,7 +811,7 @@
     </div>
     <div class="cart-footer" id="cartFooter">
       <div class="cart-total"><span>Total</span><b id="cartTotal">0 ETB</b></div>
-      <button class="btn btn-primary" id="checkoutBtn" onclick="handleCheckout()" disabled>Buy Now &rarr;</button>
+      <button class="btn btn-primary" id="checkoutBtn" onclick="handleCheckout()" disabled>Review Order &rarr;</button>
     </div>
   </aside>
 
@@ -821,87 +825,85 @@
     <div class="modal-price" id="pmPrice"></div>
     <div class="modal-desc" id="pmDesc"></div>
     <div class="modal-stock" id="pmStock"></div>
+    <div class="modal-meta" id="pmMeta" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="modal-qty">
       <button onclick="modalQty(-1)">&#8722;</button>
       <span id="pmQty">1</span>
       <button onclick="modalQty(1)">&#43;</button>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-primary" id="pmBuyBtn" onclick="modalBuyNow()">Buy Now &rarr;</button>
+      <button class="btn btn-primary" id="pmBuyBtn" onclick="modalBuyNow()">Order Now &rarr;</button>
       <button class="btn btn-cart" id="pmCartBtn" onclick="modalAddToCart()">&#128722; Add to Cart</button>
     </div>
   </div>
 
-  <!-- Payment -->
+  <!-- Checkout -->
   <section class="payment-page" id="paymentSection" style="display:none;">
     <div class="payment-box">
-      <div class="payment-steps">
-        <span id="stepIndicator1" class="active">1. Review</span>
-        <span id="stepIndicator2">2. Pay</span>
-        <span id="stepIndicator3">3. Confirm</span>
-      </div>
-
-      <div id="paymentStep1" class="page-summary">
-        <h3>Order Summary</h3>
+      <div id="checkoutBox">
+        <h3 style="font-size:24px;margin-bottom:16px">Place Your Order</h3>
         <div class="summary-list" id="paymentSummary"></div>
-        <div class="payment-methods" id="paymentMethods">
-          <button type="button" class="pm-btn active" data-method="telebirr" onclick="selectPaymentMethod('telebirr')">
-            <span class="pm-icon">&#128244;</span>
-            <span class="pm-name">Telebirr</span>
-          </button>
-          <button type="button" class="pm-btn" data-method="cbe" onclick="selectPaymentMethod('cbe')">
-            <span class="pm-icon">&#127974;</span>
-            <span class="pm-name">CBE Birr</span>
-          </button>
-        </div>
         <div class="page-customer">
           <div class="field">
             <label for="customerName">Full Name</label>
             <input type="text" id="customerName" placeholder="Your full name">
           </div>
           <div class="field">
-            <label for="tbPhone">Payment Phone Number</label>
+            <label for="tbPhone">Phone Number</label>
             <input type="text" id="tbPhone" placeholder="+251 9X XXX XXXX">
+          </div>
+          <div class="field">
+            <label for="customerNote">Delivery Address / Note <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+            <input type="text" id="customerNote" placeholder="Where should we deliver? Any instructions...">
           </div>
         </div>
         <div class="page-actions">
           <button class="btn btn-ghost" onclick="cancelPayment()">&larr; Back</button>
-          <button class="btn btn-primary" id="payBtn" onclick="initiatePayment()">Pay with Telebirr</button>
+          <button class="btn btn-primary" id="payBtn" onclick="placeOrder()">Place Order &rarr;</button>
         </div>
       </div>
 
-      <div id="paymentStep2" style="display:none;">
-        <div class="status-box" id="step2Mock">
+      <div id="orderProgress" style="display:none;">
+        <div class="status-box" id="orderPlacingBox">
           <div class="spinner"></div>
-          <h3>Processing Payment</h3>
-          <p id="step2Hint">Enter your Telebirr PIN when prompted to confirm the payment.</p>
-        </div>
-        <div class="status-box" id="step2Redirect" style="display:none;">
-          <h3>Complete Your Payment</h3>
-          <p>Continue to Telebirr to authorize your payment.</p>
-          <div class="redirect-card">
-            <a id="tbRedirectLink" href="#" target="_blank">Open Telebirr Payment Page &rarr;</a>
-            <p id="pollStatus">Waiting for payment confirmation...</p>
-          </div>
+          <h3>Submitting Order</h3>
+          <p>Just a moment while we confirm your order...</p>
         </div>
       </div>
 
-      <div id="paymentStep3" style="display:none;">
+      <div id="orderConfirmation" style="display:none;">
         <div class="confirmation-box">
           <div class="check">&#10003;</div>
-          <h3>Payment Confirmed</h3>
-          <p>Thank you for your order. A receipt has been sent.</p>
+          <h3>Order Received!</h3>
+          <p>Thank you for your order. You will be contacted with the payment account details once your order is confirmed.</p>
           <div class="confirm-grid">
-            <div class="row"><span>Reference</span><b id="paymentRef">-</b></div>
+            <div class="row"><span>Order Ref</span><b id="paymentRef">-</b></div>
             <div class="row"><span>Name</span><b id="confirmName">-</b></div>
             <div class="row"><span>Phone</span><b id="confirmPhone">-</b></div>
             <div class="row"><span>Total</span><b id="confirmTotal">-</b></div>
+            <div class="row"><span>Status</span><b style="color:var(--accent-2)">Pending</b></div>
           </div>
+          <p style="font-size:13px;color:var(--text-3)">Save your order reference number above — you'll need it to track your order.</p>
           <button class="btn btn-primary" onclick="closePayment()">Done</button>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Track Order modal -->
+  <div class="modal-backdrop" id="trackBackdrop" onclick="closeTrackModal()"></div>
+  <div class="product-modal" id="trackModal">
+    <button class="modal-close" onclick="closeTrackModal()">&#10005;</button>
+    <h3 style="margin-bottom:16px">Track Your Order</h3>
+    <div id="trackSearch">
+      <div class="field" style="margin-bottom:14px">
+        <label for="trackRef">Order Reference</label>
+        <input type="text" id="trackRef" placeholder="e.g. OFFER-K2X4A9...">
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:13px" onclick="trackOrder()">Track Order &rarr;</button>
+    </div>
+    <div id="trackResult" style="display:none"></div>
+  </div>
 
   <!-- Store -->
   <section class="store-section" id="storeSection">
@@ -947,7 +949,6 @@
     <div class="footer-inner">
       <div class="footer-badges">
         <span class="badge-chip">Product data by Open Icecat</span>
-        <span class="badge-chip">Telebirr Payment</span>
         <span class="badge-chip">EFDA Licensed</span>
       </div>
       <p>&copy; 2026 Aman Pharma. All rights reserved. | Trusted Medical Supplier &amp; Wholesaler</p>
@@ -1055,8 +1056,9 @@
               <span class="tag ${esc(p.category)}">${esc(p.category)}</span>
               <h4>${esc(p.name)}</h4>
               <div class="desc">${esc(p.description || '')}</div>
+              ${p.batch_number || p.expire_date ? '<div class="card-meta" style="font-size:11.5px;color:var(--text-3);display:flex;gap:10px;flex-wrap:wrap">' + (p.batch_number ? '<span>Batch: <b style="color:var(--text-2)">' + esc(p.batch_number) + '</b></span>' : '') + (p.expire_date ? '<span>Exp: <b style="color:var(--text-2)">' + esc(p.expire_date) + '</b></span>' : '') + '</div>' : ''}
               <div class="card-foot">
-                <div class="price">ETB ${p.price.toLocaleString()}</div>
+                <div class="price">ETB ${p.price != null ? Number(p.price).toLocaleString() : '—'}</div>
                 <div class="stock-line"><span class="dot" style="background:${stockColor}"></span>${p.stock <= 0 ? 'Out of stock' : p.stock + ' left'}</div>
               </div>
             </div>
@@ -1183,7 +1185,7 @@
       cat.textContent = p.category;
       cat.className = 'tag ' + esc(p.category);
       document.getElementById('pmName').textContent = p.name;
-      document.getElementById('pmPrice').textContent = 'ETB ' + p.price.toLocaleString() + ' / unit';
+      document.getElementById('pmPrice').textContent = 'ETB ' + (p.price != null ? Number(p.price).toLocaleString() : '—') + ' / unit';
       document.getElementById('pmDesc').textContent = p.description || 'No description available.';
       document.getElementById('pmStock').innerHTML = p.stock > 0
         ? 'Stock: <strong style="color:' + (p.stock > 10 ? 'var(--green)' : '#f59e0b') + '">' + p.stock + '</strong> available'
@@ -1236,7 +1238,7 @@
       checkoutBtn.disabled = false;
       let total = 0;
       try {
-        total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        total = cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
       } catch (e) {
         console.error('Cart total error:', e);
         total = 0;
@@ -1272,25 +1274,6 @@
       document.getElementById('cartBackdrop').classList.toggle('active');
     }
 
-    let selectedMethod = 'telebirr';
-
-    function selectPaymentMethod(method) {
-      selectedMethod = method;
-      document.querySelectorAll('#paymentMethods .pm-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.method === method);
-      });
-      const payBtn = document.getElementById('payBtn');
-      if (payBtn) payBtn.textContent = method === 'cbe' ? 'Pay with CBE Birr' : 'Pay with Telebirr';
-    }
-
-    function paymentEndpoint() {
-      return API + '/payments/' + (selectedMethod === 'cbe' ? 'cbe-birr' : 'telebirr') + '/initiate';
-    }
-
-    function paymentMethodLabel() {
-      return selectedMethod === 'cbe' ? 'CBE Birr' : 'Telebirr';
-    }
-
     async function handleCheckout() {
       if (!amanUser) {
         const ok = await confirmDialog({
@@ -1309,52 +1292,41 @@
       }
       document.getElementById('cartSidebar').classList.remove('open');
       document.getElementById('cartBackdrop').classList.remove('active');
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
       const summary = document.getElementById('paymentSummary');
       const itemsHtml = cart.map(i => `
-        <div class="row"><span>${esc(i.name)} × ${i.qty}</span><span>ETB ${(i.price * i.qty).toLocaleString()}</span></div>
+        <div class="row"><span>${esc(i.name)} × ${i.qty}</span><span>ETB ${((i.price || 0) * i.qty).toLocaleString()}</span></div>
       `).join('');
       summary.innerHTML = itemsHtml + `<div class="row total"><span>Total</span><span>ETB ${total.toLocaleString()}</span></div>`;
       document.getElementById('tbPhone').value = '+251';
       document.getElementById('customerName').value = '';
+      document.getElementById('customerNote').value = '';
+      document.getElementById('checkoutBox').style.display = 'block';
+      document.getElementById('orderProgress').style.display = 'none';
+      document.getElementById('orderConfirmation').style.display = 'none';
       document.getElementById('storeSection').style.display = 'none';
       document.getElementById('paymentSection').style.display = 'block';
-      showStep(1);
-    }
-
-    function showStep(n) {
-      for (let i = 1; i <= 3; i++) {
-        document.getElementById('paymentStep' + i).style.display = i === n ? 'block' : 'none';
-      }
-      for (let i = 1; i <= 3; i++) {
-        const el = document.getElementById('stepIndicator' + i);
-        if (el) {
-          el.classList.toggle('active', i <= n);
-          el.classList.toggle('done', i < n);
-        }
-      }
     }
 
     function cancelPayment() {
-      if (paymentPollTimer) clearTimeout(paymentPollTimer);
       document.getElementById('paymentSection').style.display = 'none';
       document.getElementById('storeSection').style.display = 'block';
     }
 
     function closePayment() {
-      if (paymentPollTimer) clearTimeout(paymentPollTimer);
       document.getElementById('paymentSection').style.display = 'none';
       document.getElementById('storeSection').style.display = 'block';
     }
 
-    async function initiatePayment() {
+    async function placeOrder() {
       const phone = document.getElementById('tbPhone').value.trim();
       const name = document.getElementById('customerName').value.trim() || 'Store Customer';
-      if (phone.length < 10) { notify('Please enter a valid payment phone number', { type: 'warn', title: 'Invalid phone number' }); return; }
-      document.getElementById('step2Hint').textContent = selectedMethod === 'cbe'
-        ? 'Enter your CBE Birr PIN when prompted to confirm the payment.'
-        : 'Enter your Telebirr PIN when prompted to confirm the payment.';
-      showStep(2);
+      if (phone.length < 10) { notify('Please enter a valid phone number', { type: 'warn', title: 'Invalid phone number' }); return; }
+      const note = document.getElementById('customerNote').value.trim();
+      document.getElementById('checkoutBox').style.display = 'none';
+      document.getElementById('orderProgress').style.display = 'block';
+      const payBtn = document.getElementById('payBtn');
+      if (payBtn) payBtn.disabled = true;
       try {
         const orderRes = await fetch(API + '/orders', {
           method: 'POST',
@@ -1363,99 +1335,84 @@
             customer_name: name,
             customer_phone: phone,
             items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
-            total: cart.reduce((s, i) => s + i.price * i.qty, 0),
-            payment_method: selectedMethod === 'cbe' ? 'cbe-birr' : 'telebirr'
+            total: cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0),
+            payment_method: 'offline',
+            customer_note: note
           })
         });
         const orderData = await orderRes.json().catch(() => ({}));
         if (!orderRes.ok || !orderData.ref) {
-          throw new Error((orderData && orderData.error) || 'Could not create order. Please try again.');
+          throw new Error((orderData && orderData.error) || 'Could not place your order. Please try again.');
         }
-        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-        const payData = await fetch(paymentEndpoint(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            order_ref: orderData.ref,
-            customer_name: name,
-            amount: total,
-            phone: phone
-          })
-        }).then(r => r.json());
-        if (!payData.success) throw new Error(payData.error || 'Payment initiation failed');
-        const paymentRef = payData.ref;
-        document.getElementById('paymentRef').textContent = paymentRef;
+        document.getElementById('paymentRef').textContent = orderData.ref;
         document.getElementById('confirmName').textContent = name;
         document.getElementById('confirmPhone').textContent = phone;
+        const total = cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
         document.getElementById('confirmTotal').textContent = 'ETB ' + total.toLocaleString();
-
-        if (payData.mode === 'live' && payData.toPayUrl) {
-          document.getElementById('step2Mock').style.display = 'none';
-          document.getElementById('step2Redirect').style.display = 'block';
-          document.getElementById('tbRedirectLink').href = payData.toPayUrl;
-          document.getElementById('tbRedirectLink').textContent = 'Open ' + paymentMethodLabel() + ' Payment Page \u2192';
-          pollPaymentStatus(paymentRef, total, name, phone);
-        } else {
-          document.getElementById('step2Mock').style.display = 'block';
-          document.getElementById('step2Redirect').style.display = 'none';
-          setTimeout(() => finalizePayment(paymentRef, total, name, phone), 1500);
-        }
+        cart = [];
+        localStorage.removeItem('amanCart');
+        loadProducts();
+        renderProducts();
+        document.getElementById('cartCount').textContent = '0';
+        document.getElementById('orderProgress').style.display = 'none';
+        document.getElementById('orderConfirmation').style.display = 'block';
       } catch (e) {
-        notify('Payment failed: ' + e.message, { type: 'error', title: 'Payment failed', duration: 5000 });
-        showStep(1);
+        document.getElementById('orderProgress').style.display = 'none';
+        document.getElementById('checkoutBox').style.display = 'block';
+        if (payBtn) payBtn.disabled = false;
+        notify('Order failed: ' + e.message, { type: 'error', title: 'Order failed', duration: 5000 });
       }
     }
 
-    let paymentPollTimer = null;
-
-    async function pollPaymentStatus(ref, total, name, phone) {
-      const pollEl = document.getElementById('pollStatus');
-      let attempts = 0;
-      const maxAttempts = 60;
-      const poll = async () => {
-        if (attempts >= maxAttempts) {
-          pollEl.textContent = 'Payment confirmation timed out. Please contact us.';
-          return;
-        }
-        attempts++;
-        try {
-          const res = await fetch(API + '/payments/' + ref + '/status');
-          const data = await res.json();
-          if (data.status === 'completed') {
-            clearTimeout(paymentPollTimer);
-            finalizePayment(ref, total, name, phone);
-            return;
-          }
-          if (data.status === 'failed') {
-            clearTimeout(paymentPollTimer);
-            notify('Payment failed. Please try again.', { type: 'error', title: 'Payment failed', duration: 5000 });
-            showStep(1);
-            return;
-          }
-          pollEl.textContent = 'Waiting for payment confirmation... (' + attempts + 's)';
-        } catch (e) {
-          pollEl.textContent = 'Checking payment status...';
-        }
-        paymentPollTimer = setTimeout(poll, 3000);
-      };
-      poll();
+    // ==================== TRACK ORDER ====================
+    function openTrackModal() {
+      document.getElementById('trackRef').value = '';
+      document.getElementById('trackSearch').style.display = 'block';
+      document.getElementById('trackResult').style.display = 'none';
+      document.getElementById('trackBackdrop').classList.add('active');
+      document.getElementById('trackModal').classList.add('open');
     }
 
-    function finalizePayment(ref, total, name, phone) {
-      showStep(3);
-      const items = cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
-      const payload = { ref, customer_name: name, customer_phone: phone, items, total, payment_method: paymentMethodLabel(), status: 'paid' };
-      fetch(API + '/notifications/sms/order-notification', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-      }).catch(() => {});
-      fetch(API + '/notifications/sms/customer-receipt', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-      }).catch(() => {});
-      cart = [];
-      localStorage.removeItem('amanCart');
-      loadProducts();
-      renderProducts();
-      document.getElementById('cartCount').textContent = '0';
+    function closeTrackModal() {
+      document.getElementById('trackBackdrop').classList.remove('active');
+      document.getElementById('trackModal').classList.remove('open');
+    }
+
+    async function trackOrder() {
+      const ref = document.getElementById('trackRef').value.trim();
+      if (!ref) { notify('Please enter your order reference.', { type: 'warn', title: 'Missing reference' }); return; }
+      const result = document.getElementById('trackResult');
+      result.style.display = 'block';
+      result.innerHTML = '<div class="status-box" style="padding:18px 8px"><div class="spinner" style="width:36px;height:36px;margin:0 auto 14px"></div><p style="color:var(--text-2)">Looking up your order...</p></div>';
+      try {
+        const res = await fetch(API + '/orders/track/' + encodeURIComponent(ref));
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          result.innerHTML = '<div class="confirmation-box" style="padding:18px 8px"><div class="check" style="width:60px;height:60px;font-size:28px;background:rgba(248,113,113,0.14);border-color:var(--danger);color:var(--danger)">&#10005;</div><h3 style="font-size:20px">Order Not Found</h3><p>' + esc(data.error || 'We could not find that order reference.') + '</p></div>';
+          return;
+        }
+        const statusColor = { pending: 'var(--accent-2)', approved: 'var(--green)', paid: 'var(--green)', credit: '#f59e0b', rejected: 'var(--danger)', cancelled: 'var(--danger)', shipped: '#2563eb', delivered: 'var(--green)' }[data.status] || 'var(--text-2)';
+        const accountBlock = data.status === 'approved' || data.status === 'paid' || data.status === 'credit'
+          ? '<div class="redirect-card" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px;text-align:left"><h4 style="margin-bottom:8px;color:var(--accent)">&#128179; Payment Account</h4>' +
+            '<div class="row" style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--text-2)"><span>Account Number</span><b style="color:var(--text);font-family:monospace">' + esc(data.account_number || '-') + '</b></div>' +
+            (data.account_message ? '<p style="font-size:13px;color:var(--text-2);margin-top:8px;white-space:pre-line">' + esc(data.account_message) + '</p>' : '') +
+            '</div>'
+          : '';
+        result.innerHTML =
+          '<div class="confirmation-box" style="padding:6px 8px">' +
+            '<h3 style="font-size:20px;margin-bottom:6px">Order ' + esc(data.ref || ref) + '</h3>' +
+            '<div class="confirm-grid" style="margin-bottom:0">' +
+              '<div class="row"><span>Status</span><b style="color:' + statusColor + ';text-transform:uppercase">' + esc(data.status || 'pending') + '</b></div>' +
+              '<div class="row"><span>Name</span><b>' + esc(data.customer_name || '-') + '</b></div>' +
+              '<div class="row"><span>Phone</span><b>' + esc(data.customer_phone || '-') + '</b></div>' +
+              '<div class="row"><span>Total</span><b>ETB ' + ((data.total || 0)).toLocaleString() + '</b></div>' +
+              '<div class="row"><span>Placed</span><b>' + (data.created_at ? new Date(data.created_at).toLocaleString() : '-') + '</b></div>' +
+            '</div>' +
+            accountBlock +
+          '</div>';
+      } catch (e) {
+        result.innerHTML = '<div class="confirmation-box" style="padding:18px 8px"><div class="check" style="width:60px;height:60px;font-size:28px;background:rgba(248,113,113,0.14);border-color:var(--danger);color:var(--danger)">&#10005;</div><h3 style="font-size:20px">Something Went Wrong</h3><p>Please try again in a moment.</p></div>';
+      }
     }
 
     // ==================== STORE LOGIN (disabled) ====================
