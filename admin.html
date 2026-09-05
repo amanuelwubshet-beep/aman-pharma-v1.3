@@ -404,6 +404,63 @@
   }
   .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
 
+  /* ---------- Edit Product modal ---------- */
+  .edit-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s;
+  }
+  .edit-modal-backdrop.active { opacity: 1; visibility: visible; }
+  .edit-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    z-index: 1001;
+    width: min(520px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e0e0e0);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .edit-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+  .edit-modal .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border, #e0e0e0);
+    background: var(--bg, #fff);
+    color: var(--text-2, #555);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .edit-modal .modal-close:hover { color: var(--danger, #f87171); border-color: var(--danger, #f87171); }
+  .edit-modal .field { margin-bottom: 12px; }
+  .edit-modal .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .edit-modal .current-icon {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .edit-modal .current-icon img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+  @media (max-width: 560px) { .edit-modal .row-2 { grid-template-columns: 1fr; } }
+
   .bot-status {
     display: flex;
     align-items: center;
@@ -639,6 +696,67 @@
             <button class="btn btn-reject" onclick="deleteAllProducts()">&#128465; Delete All Products</button>
           </div>
           <div class="table-wrap" id="productsList"></div>
+        </div>
+
+        <div class="edit-modal-backdrop" id="editModalBackdrop" onclick="closeEditProduct()"></div>
+        <div class="edit-modal" id="editModal">
+          <button class="modal-close" onclick="closeEditProduct()">&#10005;</button>
+          <h3 style="font-size:20px;margin-bottom:6px">Edit Product</h3>
+          <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:16px">Update the product details. Fields left blank for price/ideal price will be cleared.</p>
+          <input type="hidden" id="editProductId">
+          <div class="field">
+            <label for="editName">Product Name</label>
+            <input type="text" id="editName" placeholder="Product name">
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="editCategory">Category</label>
+              <select id="editCategory">
+                <option value="pharma">Pharma</option>
+                <option value="surgical">Surgical</option>
+                <option value="equipment">Equipment</option>
+                <option value="consumable">Consumable</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="editStock">Stock</label>
+              <input type="number" id="editStock" min="0">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="editPrice">Price (ETB) <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <input type="number" id="editPrice" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="field">
+              <label for="editIdealPrice">Ideal Price (ETB) <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <input type="number" id="editIdealPrice" placeholder="0.00" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="editBatchNumber">Batch Number <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <input type="text" id="editBatchNumber" placeholder="e.g. BN-2026-001">
+            </div>
+            <div class="field">
+              <label for="editExpireDate">Expire Date <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <input type="date" id="editExpireDate">
+            </div>
+          </div>
+          <div class="field">
+            <label for="editDesc">Description <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            <textarea id="editDesc" rows="3" placeholder="Short description"></textarea>
+          </div>
+          <div class="field">
+            <label for="editImage">Product Image <span style="color:var(--text-muted);font-weight:400">(optional — leave empty to keep current)</span></label>
+            <input type="file" id="editImage" accept="image/*">
+          </div>
+          <div class="current-icon" id="editCurrentIcon"></div>
+          <div class="admin-form" style="justify-content:flex-end;margin-bottom:0">
+            <button class="btn btn-ghost" onclick="closeEditProduct()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEditProduct()">Save Changes</button>
+          </div>
         </div>
 
         <div class="panel-section" id="tabOrders">
@@ -1046,7 +1164,7 @@
           '<td>' + (p.price != null ? Number(p.price).toLocaleString() + ' ETB' : '-') + '</td>' +
           '<td>' + (p.ideal_price != null ? Number(p.ideal_price).toLocaleString() + ' ETB' : '-') + '</td>' +
           '<td style="color:' + (p.stock > 10 ? 'var(--green)' : p.stock > 0 ? '#f59e0b' : '#ef4444') + ';font-weight:600">' + p.stock + '</td>' +
-          '<td><button class="btn-reject" onclick="deleteProduct(' + p.id + ', \'' + esc(p.name).replace(/'/g, "\\'") + '\')" style="padding:4px 12px;font-size:11px">Delete</button></td>' +
+          '<td><button class="btn-approve" onclick="editProduct(' + p.id + ')">Edit</button> <button class="btn-reject" onclick="deleteProduct(' + p.id + ', \'' + esc(p.name).replace(/'/g, "\\'") + '\')" style="padding:4px 12px;font-size:11px">Delete</button></td>' +
         '</tr>').join('') +
         '</tbody></table>';
     }
@@ -1064,6 +1182,70 @@
         loadManageProducts();
       } catch (e) {
         notify('Failed to delete: ' + e.message, { type: 'error', title: 'Delete Failed' });
+      }
+    }
+
+    function editProduct(id) {
+      const p = allManageProducts.find(x => x.id === id);
+      if (!p) { notify('Product not found', { type: 'error', title: 'Edit Failed' }); return; }
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('editName').value = p.name || '';
+      document.getElementById('editCategory').value = p.category || 'general';
+      document.getElementById('editStock').value = p.stock != null ? p.stock : 0;
+      document.getElementById('editPrice').value = p.price != null ? p.price : '';
+      document.getElementById('editIdealPrice').value = p.ideal_price != null ? p.ideal_price : '';
+      document.getElementById('editBatchNumber').value = p.batch_number || '';
+      document.getElementById('editExpireDate').value = p.expire_date || '';
+      document.getElementById('editDesc').value = p.description || '';
+      document.getElementById('editImage').value = '';
+      const iconBox = document.getElementById('editCurrentIcon');
+      iconBox.innerHTML = p.icon && (p.icon.startsWith('http') || p.icon.startsWith('/uploads/'))
+        ? '<img src="' + esc(p.icon) + '"><span>Current image (kept unless you pick a new one)</span>'
+        : '<span>Current image: ' + esc(p.icon || 'none') + '</span>';
+      document.getElementById('editModalBackdrop').classList.add('active');
+      document.getElementById('editModal').classList.add('open');
+      setTimeout(() => document.getElementById('editName').focus(), 60);
+    }
+
+    function closeEditProduct() {
+      document.getElementById('editModalBackdrop').classList.remove('active');
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    async function saveEditProduct() {
+      const id = document.getElementById('editProductId').value;
+      const name = document.getElementById('editName').value.trim();
+      const category = document.getElementById('editCategory').value;
+      const stockRaw = document.getElementById('editStock').value.trim();
+      const priceRaw = document.getElementById('editPrice').value.trim();
+      const idealRaw = document.getElementById('editIdealPrice').value.trim();
+      if (!name) { notify('Product name is required', { type: 'warn', title: 'Missing name' }); return; }
+      if (!stockRaw || isNaN(parseInt(stockRaw, 10))) { notify('Stock must be a valid number', { type: 'warn', title: 'Invalid stock' }); return; }
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('category', category);
+      fd.append('stock', String(parseInt(stockRaw, 10)));
+      if (priceRaw) fd.append('price', priceRaw);
+      if (idealRaw) fd.append('ideal_price', idealRaw);
+      fd.append('description', document.getElementById('editDesc').value.trim() || '');
+      fd.append('batch_number', document.getElementById('editBatchNumber').value.trim() || '');
+      fd.append('expire_date', document.getElementById('editExpireDate').value || '');
+      const img = document.getElementById('editImage');
+      if (img.files && img.files[0]) fd.append('image', img.files[0]);
+      try {
+        const token = getAdminToken();
+        const res = await fetch(API + '/products/' + id, {
+          method: 'PUT',
+          headers: { 'x-admin-token': token || '' },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save product');
+        notify('Product updated.', { type: 'success', title: 'Done' });
+        closeEditProduct();
+        loadManageProducts();
+      } catch (e) {
+        notify('Failed: ' + e.message, { type: 'error', title: 'Action Failed' });
       }
     }
 

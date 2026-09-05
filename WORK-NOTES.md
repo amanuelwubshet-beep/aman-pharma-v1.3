@@ -19,6 +19,11 @@
 
 ## STATUS (saved 2026-09-05)
 
+### LATEST — Edit Product in Admin + Control panels (2026-09-05)
+- Added an **Edit** button to each product row in `admin.html` and `control.html` product tables.
+- Edit opens a modal (name, category, stock, price, ideal price, batch, expire date, description, optional image replace) and saves via `PUT /api/products/:id` (multipart). Current image is preserved unless a new one is picked.
+- Verified `PUT /api/products/:id` works (earlier 500 was a transient server-startup issue).
+
 ### LATEST — Orders are auto-accepted; admin only marks paid/credit (2026-09-05)
 - New orders are **accepted automatically** — no admin approval step. `orders.js` POST now inserts with status `approved`, reserves stock immediately, and fires the admin + customer SMS.
 - Removed the approve-with-account-number flow:
