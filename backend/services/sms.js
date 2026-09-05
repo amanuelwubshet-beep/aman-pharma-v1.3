@@ -8,22 +8,13 @@ const CONFIG = {
     apiKey: process.env.AT_API_KEY || '',
     from: process.env.AT_FROM || 'AMANPHARMA'
   },
-  whatsapp: {
-    token: process.env.WHATSAPP_TOKEN || '',
-    phoneId: process.env.WHATSAPP_PHONE_ID || '',
-    from: process.env.WHATSAPP_FROM || 'Aman Pharma'
-  },
   notifyPhone: process.env.SMS_NOTIFY_PHONE || '+251911309608'
 };
 
 function isConfigured() {
-  if (CONFIG.provider === 'africastalking') {
-    return Boolean(CONFIG.africasTalking.username && CONFIG.africasTalking.apiKey);
-  }
-  if (CONFIG.provider === 'whatsapp') {
-    return Boolean(CONFIG.whatsapp.token && CONFIG.whatsapp.phoneId);
-  }
-  return false;
+  return CONFIG.provider === 'africastalking'
+    && CONFIG.africasTalking.username
+    && CONFIG.africasTalking.apiKey;
 }
 
 function sendViaAfricasTalking(to, message) {
@@ -64,53 +55,8 @@ function sendViaAfricasTalking(to, message) {
   });
 }
 
-function sendViaWhatsApp(to, message) {
-  return new Promise((resolve, reject) => {
-    const payload = JSON.stringify({
-      messaging_product: 'whatsapp',
-      recipient_type: 'individual',
-      to: to.replace(/[^0-9]/g, ''),
-      type: 'text',
-      text: { body: message }
-    });
-
-    const options = {
-      hostname: 'graph.facebook.com',
-      path: '/v19.0/' + CONFIG.whatsapp.phoneId + '/messages',
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + CONFIG.whatsapp.token,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(payload)
-      }
-    };
-
-    const req = https.request(options, (res) => {
-      let body = '';
-      res.on('data', chunk => body += chunk);
-      res.on('end', () => {
-        try {
-          const parsed = JSON.parse(body);
-          if (res.statusCode && res.statusCode >= 400) {
-            return reject(new Error(JSON.stringify(parsed.error || parsed)));
-          }
-          resolve({ success: true, raw: parsed });
-        } catch {
-          resolve({ success: true, raw: body });
-        }
-      });
-    });
-    req.on('error', reject);
-    req.write(payload);
-    req.end();
-  });
-}
-
 async function sendSms(to, message) {
   try {
-    if (CONFIG.provider === 'whatsapp' && CONFIG.whatsapp.token && CONFIG.whatsapp.phoneId) {
-      return { success: true, provider: 'whatsapp', raw: (await sendViaWhatsApp(to, message)).raw };
-    }
     if (CONFIG.provider === 'africastalking' && isConfigured()) {
       return { success: true, provider: 'africastalking', raw: (await sendViaAfricasTalking(to, message)).raw };
     }

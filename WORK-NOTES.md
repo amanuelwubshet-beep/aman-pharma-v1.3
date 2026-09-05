@@ -68,10 +68,7 @@
 ### Notes / gotchas
 - API auth: `apiFetch()` in admin/control auto-sends the `x-admin-token` (shared admin session from either login). Control token works for the new endpoints.
 - `notifications.js` routes still use `adminRequired`, so customer-side SMS goes through the new server-side calls in `orders.js` (not via those routes).
-- **SMS/WhatsApp provider** (user chose WhatsApp Cloud API): `backend/services/sms.js` supports `SMS_PROVIDER=mock` (default), `africastalking`, or `whatsapp`.
-  - WhatsApp needs `WHATSAPP_TOKEN` (Meta Graph API access token) + `WHATSAPP_PHONE_ID` (business phone number ID). Admin notify phone = `SMS_NOTIFY_PHONE` (default +251911309608).
-  - IMPORTANT: WhatsApp Cloud API only lets you send free-form text inside a 24-hour customer service window; the first message to a brand-new customer must use an **approved template**. Texts sent to a recipient who never messaged the business will fail (error 131026). A template-based fallback may be needed.
-  - For local dev, put credentials in `backend/.env`. For the live Render site, they must be added as environment variables in the Render service dashboard (the local `.env` is gitignored and not deployed).
+- SMS provider is `mock` by default, so no real SMS unless African's Talking is configured (`SMS_PROVIDER=africastalking`, `AT_USERNAME`, `AT_API_KEY` in `backend/.env`). Admin notify phone is `SMS_NOTIFY_PHONE` (default +251911309608).
 - New columns already exist via migration in `db.js`/`init-db.js` (done) — no manual DB edit needed.
 
 ## Files touched this session
