@@ -1,0 +1,262 @@
+/* ============================================================================
+   Aman Pharma — "Imprint v1.4" theme layer for v1.3
+   ----------------------------------------------------------------------------
+   Loaded LAST in <head>. Re-themes EXISTING v1.3 markup with v1.4's look
+   (palette, typography, pill buttons, rounded glass cards, soft shadows,
+   mesh accents). v1.3 content, structure and behaviour are untouched.
+   Source of truth: /aman-pharma-v1.4/public/css/style.css
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  /* ---- v1.4 brand palette ---- */
+  --sky: #0593C8;
+  --sky-500: #19A6D8;
+  --sky-700: #056F93;
+  --sky-900: #04384C;
+  --pink: #DB3995;
+  --pink-600: #BE2B7F;
+  --coral: #FF8E6E;
+  --indigo: #5B54D6;
+
+  --white: #FCFFFF;
+  --paper: #F4FBFF;
+  --ink: #082B3A;
+  --muted: #5A7E8D;
+  --line: rgba(8, 43, 58, 0.10);
+
+  --glass: rgba(255, 255, 255, 0.13);
+  --glass-line: rgba(255, 255, 255, 0.26);
+  --radius: 26px;
+  --radius-lg: 36px;
+  --radius-sm: 14px;
+  --shadow: 0 30px 60px -46px rgba(4, 56, 76, 0.55);
+  --shadow-lg: 0 40px 80px -50px rgba(4, 56, 76, 0.65);
+  --shadow-sm: 0 10px 30px -16px rgba(4, 56, 76, 0.35);
+  --transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- v1.3 variable names remapped onto the v1.4 palette ---- */
+  --bg: var(--white);
+  --bg-2: var(--paper);
+  --surface: var(--white);
+  --surface-2: var(--paper);
+  --border: var(--line);
+  --border-strong: rgba(8, 43, 58, 0.18);
+  --text: var(--ink);
+  --text-2: var(--muted);
+  --text-3: var(--muted);
+  --text-secondary: var(--muted);
+  --text-dark: var(--ink);
+  --text-muted: var(--muted);
+  --accent: var(--sky);
+  --accent-2: var(--pink);
+  --accent-3: var(--sky-500);
+  --danger: #DC4C4C;
+  --success: var(--sky);
+  --green: var(--sky);
+  --green-light: var(--sky-500);
+  --green-dark: var(--sky-700);
+  --gold: var(--pink);
+  --gold-light: #F07CBC;
+  --gold-dark: var(--pink-600);
+  --off-white: var(--paper);
+
+  /* notify.css accents */
+  --aman-teal: var(--sky);
+  --aman-sky: var(--sky-500);
+  --aman-border: var(--line);
+  --aman-text: var(--ink);
+  --aman-text2: var(--muted);
+  --aman-text3: var(--muted);
+  --aman-grad: linear-gradient(135deg, var(--sky), var(--pink));
+}
+
+/* ---------------- Base ---------------- */
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* Replace v1.3's green/grid decorative backgrounds with v1.4's clean canvas */
+body::before { content: none !important; display: none !important; }
+body::after { content: none !important; display: none !important; }
+
+/* v1.4 has no floating particles */
+.particles { display: none !important; }
+
+a { color: inherit; }
+::selection { background: rgba(219, 57, 149, 0.22); color: var(--ink); }
+
+/* v1.3 used Gondens for headings/numbers; v1.4 uses Inter Tight */
+.logo .word,
+.stat-card .num,
+.orb-title,
+.about-visual .big,
+.signin-card .word { font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; }
+
+/* ---------------- Header / navbar (v1.4 glass) ---------------- */
+.navbar {
+  background: rgba(252, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid var(--line);
+}
+.nav-links a { color: var(--muted); font-weight: 450; transition: var(--transition); }
+.nav-links a:hover { color: var(--ink); }
+.logo { color: var(--ink); }
+.logo img { border-radius: 12px; box-shadow: 0 12px 26px -18px rgba(4, 56, 76, 0.8); }
+.logo .word { color: var(--ink); letter-spacing: -0.02em; }
+.logo .word em { color: var(--sky); }
+
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 24px; border-radius: 999px;
+  background: var(--white); color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 500; font-size: 0.9rem;
+  box-shadow: 0 18px 36px -28px rgba(4, 56, 76, 0.7);
+  transition: var(--transition);
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -22px rgba(4, 56, 76, 0.9); color: var(--ink); }
+.nav-links .nav-cta, .nav-links .nav-cta:hover { color: var(--ink); }
+
+/* ---------------- Buttons (v1.4 pills) ---------------- */
+.btn { border-radius: 999px; font-weight: 500; letter-spacing: -0.01em; transition: var(--transition); }
+.btn-primary {
+  background: var(--ink); color: var(--white); border: 1px solid transparent;
+  box-shadow: 0 18px 40px -26px rgba(4, 56, 76, 0.8);
+}
+.btn-primary:hover { background: var(--sky-900); transform: translateY(-2px); box-shadow: 0 20px 40px -26px rgba(4, 56, 76, 0.8); }
+.btn-ghost {
+  background: transparent; color: var(--ink); border: 1px solid rgba(8, 43, 58, 0.16);
+}
+.btn-ghost:hover { background: rgba(8, 43, 58, 0.04); border-color: rgba(8, 43, 58, 0.16); color: var(--ink); transform: translateY(-2px); }
+
+/* v1.3 gradient-text accents -> v1.4 accents */
+.section-title .grad { background: none; -webkit-text-fill-color: currentColor; color: var(--pink); }
+
+/* ---------------- Hero ---------------- */
+.hero h1 .grad { background: none; -webkit-text-fill-color: currentColor; color: var(--pink); }
+
+/* mesh helper identical to v1.4 (available for accents) */
+.mesh {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(58% 62% at 76% 14%, rgba(219, 57, 149, 0.55) 0%, rgba(219, 57, 149, 0) 62%),
+    radial-gradient(48% 58% at 58% 58%, rgba(255, 142, 110, 0.55) 0%, rgba(255, 142, 110, 0) 66%),
+    radial-gradient(52% 62% at 30% 92%, rgba(91, 84, 214, 0.40) 0%, rgba(91, 84, 214, 0) 72%),
+    linear-gradient(158deg, #16B7E6 0%, #0593C8 46%, #04749B 100%);
+}
+
+/* ---------------- Eyebrow ---------------- */
+.eyebrow {
+  border-radius: 999px; font-size: 0.74rem; font-weight: 450; letter-spacing: 0.12em; text-transform: uppercase;
+  background: rgba(5, 147, 200, 0.06); color: var(--sky-700); border: 1px solid var(--line);
+}
+
+/* ---------------- Cards ---------------- */
+.stat-card,
+.orb,
+.card-3d,
+.feature-item,
+.news-card,
+.contact-wrapper,
+.about-visual,
+.signin-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.stat-card { border-radius: var(--radius-sm); }
+.card-3d:hover, .feature-item:hover, .news-card:hover { border-color: rgba(5, 147, 200, 0.28); box-shadow: var(--shadow-lg); }
+.card-3d { transition: var(--transition); }
+
+/* accent icon chips -> v1.4 sky/pink gradients */
+.orb-item .ic,
+.card-3d .card-ic,
+.feature-item .fi-ic {
+  background: linear-gradient(140deg, rgba(5, 147, 200, 0.14), rgba(5, 147, 200, 0.02));
+  border: 1px solid rgba(5, 147, 200, 0.14);
+  color: var(--sky-700);
+}
+.ck { color: var(--sky); }
+.pulse, .pulse-dot { color: var(--sky); }
+.pulse-dot { background: var(--sky); }
+
+/* gradient bars / tracks -> v1.4 sky->pink */
+.about-visual .bar span { background: linear-gradient(90deg, var(--sky), var(--pink)); }
+.about-visual .big { color: var(--ink); }
+
+/* ---------------- Sections ---------------- */
+/* neutralise v1.3's hard-coded green section wash (inline) */
+.section#services { background: linear-gradient(180deg, var(--paper) 0%, var(--white) 100%) !important; }
+.section-title { color: var(--ink); }
+.section-subtitle { color: var(--muted); }
+.stat-card .lbl, .orb-sub, .news-date { color: var(--muted); }
+
+/* ---------------- Forms (v1.4 inputs) ---------------- */
+.field input, .field textarea,
+.contact-form input, .contact-form textarea,
+.field-input {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--ink); font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus, .field textarea:focus,
+.contact-form input:focus, .contact-form textarea:focus {
+  outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(5, 147, 200, 0.15);
+}
+.field label { color: var(--muted); }
+
+/* ---------------- CTA banner (v1.4 mesh panel) ---------------- */
+.cta-banner {
+  border-radius: 44px; color: var(--white);
+  background:
+    radial-gradient(56% 70% at 82% 18%, rgba(219, 57, 149, 0.55) 0%, rgba(219, 57, 149, 0) 64%),
+    radial-gradient(44% 60% at 62% 90%, rgba(255, 142, 110, 0.45) 0%, rgba(255, 142, 110, 0) 68%),
+    linear-gradient(150deg, #16B7E6 0%, #0593C8 50%, #04739A 100%);
+  border: none; box-shadow: var(--shadow-lg);
+}
+.cta-banner h2 { color: var(--white); }
+.cta-banner p { color: rgba(252, 255, 255, 0.76); }
+.cta-banner .btn-primary { background: var(--white); color: var(--ink); }
+.cta-banner .btn-primary:hover { background: var(--white); color: var(--sky-900); }
+.cta-banner .btn-ghost { color: var(--white); border-color: rgba(255, 255, 255, 0.36); background: rgba(255, 255, 255, 0.06); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cta-banner .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); color: var(--white); }
+
+/* ---------------- Footer ---------------- */
+footer { border-top: 1px solid var(--line); }
+footer p, .footer-inner, .badge-chip { color: var(--muted); }
+.badge-chip { border-radius: 999px; border: 1px solid var(--line); background: var(--white); }
+
+/* ---------------- Sign-in (v1.4 auth) ---------------- */
+.signin-card { border-radius: var(--radius-lg); box-shadow: 0 50px 90px -60px rgba(4, 56, 76, 0.6); }
+.signin-card::before { background: linear-gradient(90deg, var(--sky), var(--pink)); }
+.signin-card .badge, .badge { background: rgba(5, 147, 200, 0.06); border: 1px solid var(--line); color: var(--sky-700); border-radius: 999px; }
+.signin-btn {
+  background: var(--ink); color: var(--white); border: 1px solid transparent; border-radius: 999px;
+  font-weight: 500; transition: var(--transition); box-shadow: 0 18px 40px -26px rgba(4, 56, 76, 0.8);
+}
+.signin-btn:hover { background: var(--sky-900); transform: translateY(-2px); }
+.field-hint { color: var(--muted); }
+
+/* ---------------- News ---------------- */
+.news-card { transition: var(--transition); }
+.news-card:hover { transform: translateY(-4px); }
+.news-body h3 { color: var(--ink); }
+.news-text { color: var(--muted); }
+
+/* ---------------- Notify toasts (re-theme) ---------------- */
+.toast { border: 1px solid var(--line); }

@@ -29,11 +29,11 @@
     --text: #1a1a1a;
     --text-2: #555555;
     --text-3: #777777;
-    --accent: #16a34a;
-    --accent-2: #2563eb;
-    --accent-3: #2563eb;
+    --accent: #0593C8;
+    --accent-2: #DB3995;
+    --accent-3: #DB3995;
     --danger: #f87171;
-    --green: #16a34a;
+    --green: #0593C8;
     --text-secondary: #555555;
     --text-muted: #777777;
     --radius: 18px;
@@ -58,8 +58,8 @@
     inset: 0;
     z-index: -2;
     background:
-      radial-gradient(900px 500px at 12% -10%, rgba(22, 163, 74, 0.14), transparent 60%),
-      radial-gradient(800px 500px at 90% 8%, rgba(22, 163, 74, 0.10), transparent 60%),
+      radial-gradient(900px 500px at 12% -10%, rgba(5, 147, 200, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 90% 8%, rgba(5, 147, 200, 0.10), transparent 60%),
       linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
   }
 
@@ -105,7 +105,7 @@
     text-decoration: none;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
   }
-  .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; box-shadow: 0 10px 26px rgba(22, 163, 74, 0.25); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #DB3995); color: #1a1a1a; box-shadow: 0 10px 26px rgba(5, 147, 200, 0.25); }
   .btn-primary:hover { transform: translateY(-2px); }
   .btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
@@ -159,8 +159,8 @@
     padding: 34px 28px;
     margin-bottom: 26px;
     background:
-      radial-gradient(320px 180px at 85% 0%, rgba(22, 163, 74, 0.20), transparent 70%),
-      radial-gradient(260px 160px at 5% 100%, rgba(22, 163, 74, 0.13), transparent 70%),
+      radial-gradient(320px 180px at 85% 0%, rgba(5, 147, 200, 0.20), transparent 70%),
+      radial-gradient(260px 160px at 5% 100%, rgba(5, 147, 200, 0.13), transparent 70%),
       linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
     border: 1px solid var(--border);
     overflow: hidden;
@@ -173,7 +173,7 @@
     right: -45px;
     width: 170px;
     height: 170px;
-    border: 1px solid rgba(22, 163, 74, 0.18);
+    border: 1px solid rgba(5, 147, 200, 0.18);
     border-radius: 50%;
   }
   .hero::after {
@@ -183,7 +183,7 @@
     right: 4px;
     width: 96px;
     height: 96px;
-    border: 1px dashed rgba(22, 163, 74, 0.25);
+    border: 1px dashed rgba(5, 147, 200, 0.25);
     border-radius: 50%;
   }
   .hero .hero-badge {
@@ -192,8 +192,8 @@
     gap: 8px;
     padding: 6px 13px;
     border-radius: 999px;
-    background: rgba(22, 163, 74, 0.12);
-    border: 1px solid rgba(22, 163, 74, 0.3);
+    background: rgba(5, 147, 200, 0.12);
+    border: 1px solid rgba(5, 147, 200, 0.3);
     color: var(--accent);
     font-size: 12.5px;
     font-weight: 700;
@@ -226,7 +226,7 @@
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .search-bar input::placeholder { color: var(--text-3); }
-  .search-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+  .search-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5, 147, 200, 0.15); }
   .search-bar .search-ic {
     position: absolute;
     left: 20px;
@@ -248,7 +248,7 @@
     transition: all 0.2s;
   }
   .category-filters button:hover { border-color: var(--accent); color: var(--accent); }
-  .category-filters button.active { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; border-color: transparent; }
+  .category-filters button.active { background: linear-gradient(135deg, var(--accent), #DB3995); color: #1a1a1a; border-color: transparent; }
 
   .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; animation: fadeUp 0.5s ease both; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -266,7 +266,7 @@
     flex-direction: column;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   }
-  .news-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(22, 163, 74, 0.4); }
+  .news-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(5, 147, 200, 0.4); }
   .news-media { position: relative; width: 100%; aspect-ratio: 16/9; background: #f0f0f0; overflow: hidden; }
   .news-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .news-media video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
@@ -302,7 +302,7 @@
     cursor: pointer;
     transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
   }
-  .product-card:hover { transform: translateY(-5px); border-color: rgba(22, 163, 74, 0.45); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+  .product-card:hover { transform: translateY(-5px); border-color: rgba(5, 147, 200, 0.45); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
   .product-card.out-of-stock { opacity: 0.6; }
 
   .product-card .product-img {
@@ -322,10 +322,10 @@
     background: radial-gradient(120px 90px at 50% 40%, rgba(26, 26, 26, 0.09), transparent 70%);
     pointer-events: none;
   }
-  .product-card .product-img.pharma { background: linear-gradient(160deg, rgba(22, 163, 74, 0.16), rgba(37, 99, 235, 0.09) 55%, transparent); }
+  .product-card .product-img.pharma { background: linear-gradient(160deg, rgba(5, 147, 200, 0.16), rgba(37, 99, 235, 0.09) 55%, transparent); }
   .product-card .product-img.surgical { background: linear-gradient(160deg, rgba(248, 113, 113, 0.16), rgba(185, 28, 28, 0.08) 55%, transparent); }
   .product-card .product-img.equipment { background: linear-gradient(160deg, rgba(37, 99, 235, 0.18), rgba(37, 99, 235, 0.08) 55%, transparent); }
-  .product-card .product-img.consumable { background: linear-gradient(160deg, rgba(22, 163, 74, 0.16), rgba(245, 158, 11, 0.06) 55%, transparent); }
+  .product-card .product-img.consumable { background: linear-gradient(160deg, rgba(5, 147, 200, 0.16), rgba(245, 158, 11, 0.06) 55%, transparent); }
   .product-card .product-img.general { background: linear-gradient(160deg, rgba(224, 224, 224, 0.16), transparent); }
   .product-card .product-img img { max-width: 86%; max-height: 92%; border-radius: 10px; object-fit: contain; position: relative; z-index: 1; }
 
@@ -336,12 +336,12 @@
     z-index: 2;
     padding: 4px 10px;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--accent), #2563eb);
+    background: linear-gradient(135deg, var(--accent), #DB3995);
     color: #1a1a1a;
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.5px;
-    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+    box-shadow: 0 6px 16px rgba(5, 147, 200, 0.35);
   }
 
   .product-card .add-to-cart {
@@ -360,7 +360,7 @@
     font-weight: 700;
     transition: all 0.2s;
   }
-  .product-card .add-to-cart:hover:not(:disabled) { background: linear-gradient(135deg, var(--accent), #2563eb); color: #1a1a1a; border-color: transparent; transform: scale(1.05); }
+  .product-card .add-to-cart:hover:not(:disabled) { background: linear-gradient(135deg, var(--accent), #DB3995); color: #1a1a1a; border-color: transparent; transform: scale(1.05); }
   .product-card .add-to-cart:disabled { background: rgba(224, 224, 224, 0.18); color: var(--text-3); cursor: not-allowed; border-color: transparent; }
 
   .product-card .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -382,7 +382,7 @@
   .product-card .price {
     font-weight: 800;
     font-size: 16.5px;
-    background: linear-gradient(135deg, var(--accent), #2563eb);
+    background: linear-gradient(135deg, var(--accent), #DB3995);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -402,10 +402,10 @@
     text-transform: uppercase;
     border: 1px solid transparent;
   }
-  .product-card .tag.pharma { background: rgba(22, 163, 74, 0.12); color: var(--accent); border-color: rgba(22, 163, 74, 0.25); }
+  .product-card .tag.pharma { background: rgba(5, 147, 200, 0.12); color: var(--accent); border-color: rgba(5, 147, 200, 0.25); }
   .product-card .tag.surgical { background: rgba(248, 113, 113, 0.12); color: #ef4444; border-color: rgba(248, 113, 113, 0.25); }
   .product-card .tag.equipment { background: rgba(37, 99, 235, 0.14); color: var(--accent-3); border-color: rgba(37, 99, 235, 0.25); }
-  .product-card .tag.consumable { background: rgba(22, 163, 74, 0.12); color: var(--accent-2); border-color: rgba(22, 163, 74, 0.25); }
+  .product-card .tag.consumable { background: rgba(5, 147, 200, 0.12); color: var(--accent-2); border-color: rgba(5, 147, 200, 0.25); }
   .product-card .tag.general { background: rgba(224, 224, 224, 0.15); color: var(--text-2); border-color: var(--border-strong); }
 
   /* ---------- Product detail modal ---------- */
@@ -497,7 +497,7 @@
   }
   .product-modal .modal-qty input::-webkit-outer-spin-button,
   .product-modal .modal-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .product-modal .modal-qty input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+  .product-modal .modal-qty input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5, 147, 200, 0.15); }
   .product-modal .modal-actions { display: flex; gap: 12px; }
   .product-modal .modal-actions .btn { flex: 1; padding: 13px; }
   .product-modal .btn-cart { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
@@ -636,8 +636,8 @@
     font-weight: 600;
     transition: all 0.25s;
   }
-  .payment-steps span.active { background: rgba(22, 163, 74, 0.14); border-color: var(--accent); color: var(--accent); }
-  .payment-steps span.done { background: rgba(22, 163, 74, 0.12); border-color: var(--accent-2); color: var(--accent-2); }
+  .payment-steps span.active { background: rgba(5, 147, 200, 0.14); border-color: var(--accent); color: var(--accent); }
+  .payment-steps span.done { background: rgba(5, 147, 200, 0.12); border-color: var(--accent-2); color: var(--accent-2); }
 
   .page-summary h3 { font-size: 24px; margin-bottom: 16px; }
   .summary-list { display: grid; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 22px; }
@@ -654,8 +654,8 @@
   .payment-methods .pm-btn .pm-name { font-weight: 600; font-size: 14px; }
   .payment-methods .pm-btn:hover { border-color: var(--accent); }
   .payment-methods .pm-btn.active {
-    border-color: var(--accent); background: rgba(22, 163, 74, 0.12); color: var(--text);
-    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    border-color: var(--accent); background: rgba(5, 147, 200, 0.12); color: var(--text);
+    box-shadow: 0 0 0 3px rgba(5, 147, 200, 0.15);
   }
   .field { display: grid; gap: 6px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
@@ -669,7 +669,7 @@
     font-size: 15px;
     outline: none;
   }
-  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5, 147, 200, 0.15); }
   .page-actions { display: flex; gap: 12px; }
   .page-actions .btn { flex: 1; padding: 13px; }
 
@@ -677,7 +677,7 @@
   .status-box .spinner {
     width: 48px; height: 48px;
     margin: 0 auto 18px;
-    border: 4px solid rgba(22, 163, 74, 0.2);
+    border: 4px solid rgba(5, 147, 200, 0.2);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.9s linear infinite;
@@ -701,7 +701,7 @@
     margin: 0 auto 20px;
     display: grid; place-items: center;
     border-radius: 50%;
-    background: rgba(22, 163, 74, 0.14);
+    background: rgba(5, 147, 200, 0.14);
     border: 2px solid var(--accent);
     color: var(--accent);
     font-size: 34px;
@@ -805,6 +805,8 @@
     .hero-stats b { font-size: 17px; }
   }
 </style>
+  <!-- Imprint v1.4 looks -->
+  <link rel="stylesheet" href="assets/imprint-v1.4.css">
 </head>
 <body>
   <div class="particles" id="particles"></div>
@@ -1442,7 +1444,7 @@
           result.innerHTML = '<div class="confirmation-box" style="padding:18px 8px"><div class="check" style="width:60px;height:60px;font-size:28px;background:rgba(248,113,113,0.14);border-color:var(--danger);color:var(--danger)">&#10005;</div><h3 style="font-size:20px">Order Not Found</h3><p>' + esc(data.error || 'We could not find that order reference.') + '</p></div>';
           return;
         }
-        const statusColor = { pending: 'var(--accent-2)', approved: 'var(--green)', paid: 'var(--green)', credit: '#f59e0b', rejected: 'var(--danger)', cancelled: 'var(--danger)', shipped: '#2563eb', delivered: 'var(--green)' }[data.status] || 'var(--text-2)';
+        const statusColor = { pending: 'var(--accent-2)', approved: 'var(--green)', paid: 'var(--green)', credit: '#f59e0b', rejected: 'var(--danger)', cancelled: 'var(--danger)', shipped: '#DB3995', delivered: 'var(--green)' }[data.status] || 'var(--text-2)';
         const accountBlock = data.status === 'approved' || data.status === 'paid' || data.status === 'credit'
           ? '<div class="redirect-card" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px;text-align:left"><h4 style="margin-bottom:8px;color:var(--accent)">&#128179; Payment Account</h4>' +
             '<div class="row" style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--text-2)"><span>Account Number</span><b style="color:var(--text);font-family:monospace">' + esc(data.account_number || '-') + '</b></div>' +
