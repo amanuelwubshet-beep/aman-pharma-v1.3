@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aman Pharma v1.4 — Your Health, Our Priority</title>
+  <meta name="description" content="Aman Pharma — WHO-GMP certified medicines, supplements and healthcare essentials delivered across Ethiopia.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+      </a>
+      <nav class="nav-pill" id="navLinks">
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="store.html">Store</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="auth.html" class="nav-login" id="authNav">Login</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero mesh">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Ethiopia's trusted pharmaceutical brand</span>
+        <h1>Your Health,<br><span>Our Priority.</span></h1>
+        <p class="lede">Premium quality medicines, supplements and everyday healthcare essentials — made in WHO-GMP certified facilities and delivered to your door by licensed pharmacists.</p>
+        <div class="hero-actions">
+          <a href="store.html" class="btn-light">Explore store
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="about.html" class="btn-ghost">Learn more
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><h3>50K+</h3><p>Happy customers</p></div>
+          <div class="stat"><h3>500+</h3><p>Products</p></div>
+          <div class="stat"><h3>15+</h3><p>Years experience</p></div>
+          <div class="stat"><h3>200+</h3><p>Cities served</p></div>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Delivery and dispensing schedule">
+        <div class="panel-top"><span class="panel-dot"></span> Dispensing near you</div>
+        <div class="panel-loc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          Bole Road Pharma Hub, Addis Ababa
+        </div>
+        <div class="slot">
+          <div class="slot-head"><strong>Today</strong><span class="pill-mini">2 slots left</span></div>
+          <div class="slot-time">
+            <span><small>From</small>10:00 AM</span>
+            <span class="arrow">→</span>
+            <span><small>To</small>2:00 PM</span>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="slot-head"><strong>Tomorrow</strong><span class="pill-mini">Same-day</span></div>
+          <div class="slot-time">
+            <span><small>From</small>9:00 AM</span>
+            <span class="arrow">→</span>
+            <span><small>To</small>1:00 PM</span>
+          </div>
+        </div>
+        <div class="slot-foot">Order before 2 PM for same-day dispatch.</div>
+      </aside>
+    </div>
+
+    <div class="container hero-strip">
+      <div class="strip-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span><strong>WHO-GMP certified</strong>Every batch lab tested</span>
+      </div>
+      <div class="strip-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        <span><strong>Same-day dispatch</strong>On orders before 2 PM</span>
+      </div>
+      <div class="strip-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span><strong>200+ cities</strong>Pan-Ethiopia delivery</span>
+      </div>
+      <div class="strip-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-9.2A4 4 0 0 1 12 9a4 4 0 0 1 7 2.8C19 16.6 12 21 12 21z"/></svg>
+        <span><strong>Pharmacist advice</strong>Free with every order</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section features">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Why choose us</div>
+        <h2>Healthcare, held to a higher standard</h2>
+        <p>Quality medicines, certified manufacturing and service that treats you like a person — not an order number.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>WHO-GMP certified</h3>
+          <p>All products are manufactured in WHO-GMP certified facilities, with every batch verified before it reaches you.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon gold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+          </div>
+          <h3>Fast delivery</h3>
+          <p>Free delivery above Br 500, with same-day dispatch for orders placed before 2 PM.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon brown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2"/></svg>
+          </div>
+          <h3>Secure shopping</h3>
+          <p>100% secure payments with SSL encryption. Your prescriptions and personal data stay protected.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 3 10 2.5-5H21"/></svg>
+          </div>
+          <h3>Expert consultation</h3>
+          <p>Free pharmacist consultation with every order — real advice on dosage, timing and interactions.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon gold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/></svg>
+          </div>
+          <h3>Best prices</h3>
+          <p>Competitive pricing with regular discounts — save up to 30% off MRP across the catalogue.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon brown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v5h5"/><path d="M4.5 12.5A8 8 0 1 0 6 6.4"/></svg>
+          </div>
+          <h3>Easy returns</h3>
+          <p>Hassle-free returns within 7 days and a full refund on any defective product.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="about-preview">
+        <div class="about-image">
+          <div class="about-image-text">
+            <div class="big-number">15+</div>
+            <p>Years of trusted service</p>
+          </div>
+        </div>
+        <div class="about-content">
+          <div class="tag">About Aman Pharma</div>
+          <h2>Dedicated to your well-being</h2>
+          <p>Founded in 2010, Aman Pharma has grown from a small pharmacy into one of Ethiopia's most trusted pharmaceutical brands. Our commitment to quality and customer care drives everything we do.</p>
+          <p>We manufacture and distribute a wide range of products — antibiotics, supplements, pain relief, diabetes care and cardiovascular medicines.</p>
+          <ul class="about-list">
+            <li>WHO-GMP &amp; ISO 9001:2015 certified</li>
+            <li>500+ products across 12 categories</li>
+            <li>Distribution network across 200+ cities</li>
+            <li>24/7 customer support</li>
+          </ul>
+          <a href="about.html" class="btn-primary">Read more
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--paper);">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Featured products</div>
+        <h2>Popular medicines</h2>
+        <p>Our best-selling products, trusted by doctors and patients across Ethiopia.</p>
+      </div>
+      <div class="products-grid" id="featuredProducts"></div>
+      <div style="text-align:center; margin-top:44px;">
+        <a href="store.html" class="btn-primary">View all products
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <div class="cta-panel">
+        <div class="cta-copy">
+          <h2>Start your order today</h2>
+          <p>Genuine medicines delivered to your doorstep. First order? Use code <code>WELCOME10</code> for 10% off.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="store.html" class="btn-light">Shop now
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="contact.html" class="btn-ghost">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section testimonials">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Testimonials</div>
+        <h2>What our customers say</h2>
+        <p>Trusted by thousands of happy customers across Ethiopia.</p>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card">
+          <p>Aman Pharma has been my go-to for all medicines. The quality is top-notch and delivery is always on time. Highly recommended!</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">BT</div>
+            <div class="author-info"><h4>Dr. Bekele Tadesse</h4><span>General Physician, Addis Ababa</span></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>Best online pharmacy in Ethiopia! The prices are genuine and the customer support team is very helpful. 5 stars!</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">HG</div>
+            <div class="author-info"><h4>Hanna Girma</h4><span>Regular customer, Addis Ababa</span></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>As a hospital administrator, I rely on Aman Pharma for bulk orders. Their service and quality are consistently excellent.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">YA</div>
+            <div class="author-info"><h4>Dr. Yonas Alemu</h4><span>Hospital Director, Addis Ababa</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="newsletter">
+    <div class="container">
+      <h3>Subscribe to our newsletter</h3>
+      <p>Health tips, product updates and exclusive offers — once a month, no noise.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Enter your email" required>
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="success-message" id="newsletterSuccess">Subscribed successfully!</div>
+    </div>
+  </section>
+
+  <section class="partners">
+    <div class="container">
+      <h3>Trusted by leading healthcare organisations</h3>
+      <div class="partner-logos">
+        <div class="partner-logo">AIIMS</div>
+        <div class="partner-logo">MAX Healthcare</div>
+        <div class="partner-logo">Apollo</div>
+        <div class="partner-logo">Fortis</div>
+        <div class="partner-logo">Manipal</div>
+        <div class="partner-logo">Narayana Health</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="logo">
+            <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+            <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+          </a>
+          <p>Your trusted pharmaceutical partner since 2010. Quality medicines, fair prices and doorstep delivery across Ethiopia.</p>
+        </div>
+        <div>
+          <h4>Quick links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About us</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="store.html">Online store</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="store.html?category=antibiotics">Antibiotics</a></li>
+            <li><a href="store.html?category=pain-relief">Pain relief</a></li>
+            <li><a href="store.html?category=supplements">Supplements</a></li>
+            <li><a href="store.html?category=diabetes">Diabetes care</a></li>
+            <li><a href="store.html?category=cardio">Cardiovascular</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact us</h4>
+          <p>Bole Road Pharma Hub, Addis Ababa 1000</p>
+          <p>+251 91 234 5678</p>
+          <p>info@amanpharma.com</p>
+          <p>Mon–Sat: 9 AM – 9 PM</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Aman Pharma v1.4. All rights reserved.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="X">tw</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      updateNavAuth();
+      updateCartCount();
+      try {
+        const res = await fetch('/api/products?sort=name');
+        const { products } = await res.json();
+        const featured = products.slice(0, 6);
+        const grid = document.getElementById('featuredProducts');
+        grid.innerHTML = featured.map(p => `
+          <div class="product-card">
+            <div class="product-image cat${(p.id % 6) + 1}">
+              <span style="font-size:3rem">${p.icon}</span>
+              ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+            </div>
+            <div class="product-info">
+              <h3>${p.name}</h3>
+              <p>${p.description}</p>
+              <div class="price-row">
+                <div>
+                  <span class="price">Br ${p.price}</span>
+                  <span class="price-old">Br ${p.originalPrice}</span>
+                </div>
+                <a href="store.html" class="product-link">Shop →</a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {
+        const grid = document.getElementById('featuredProducts');
+        if (grid && IS_FILE_MODE) grid.innerHTML = apiUnavailableNote();
+      }
+    });
+
+    document.getElementById('newsletterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = e.target.querySelector('input').value;
+      try {
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (res.ok) {
+          document.getElementById('newsletterSuccess').style.display = 'block';
+          e.target.reset();
+          setTimeout(() => document.getElementById('newsletterSuccess').style.display = 'none', 3000);
+        }
+      } catch(e) {}
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none';
+    });
+  </script>
+</body>
+</html>

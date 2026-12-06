@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online store — Aman Pharma v1.4</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+      </a>
+      <nav class="nav-pill" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="store.html" class="active">Store</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="auth.html" class="nav-login" id="authNav">Login</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero mesh">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container">
+      <span class="eyebrow">Shop</span>
+      <h1>Online pharmacy store</h1>
+      <p>Order genuine medicines and healthcare essentials with same-day dispatch and free delivery above Br 500.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="store-toolbar">
+        <div class="store-search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="searchInput" placeholder="Search medicines…">
+        </div>
+        <select id="sortSelect">
+          <option value="">Sort by</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+          <option value="name">Name: A–Z</option>
+        </select>
+      </div>
+      <div class="category-filter" id="categoryFilter">
+        <button class="filter-btn active" data-cat="all">All</button>
+        <button class="filter-btn" data-cat="antibiotics">Antibiotics</button>
+        <button class="filter-btn" data-cat="pain-relief">Pain relief</button>
+        <button class="filter-btn" data-cat="supplements">Supplements</button>
+        <button class="filter-btn" data-cat="allergy">Allergy</button>
+        <button class="filter-btn" data-cat="gastro">Gastro</button>
+        <button class="filter-btn" data-cat="diabetes">Diabetes</button>
+        <button class="filter-btn" data-cat="cardio">Cardio</button>
+        <button class="filter-btn" data-cat="cold-flu">Cold &amp; flu</button>
+      </div>
+      <div class="products-page-grid" id="storeGrid"></div>
+    </div>
+  </section>
+
+  <section class="newsletter">
+    <div class="container">
+      <h3>Get 10% off your first order</h3>
+      <p>Subscribe and use code WELCOME10 at checkout.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Enter your email" required>
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="success-message" id="newsletterSuccess">Subscribed!</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="logo">
+            <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+            <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+          </a>
+          <p>Quality healthcare for everyone.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="store.html">Store</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="store.html?category=antibiotics">Antibiotics</a></li>
+            <li><a href="store.html?category=supplements">Supplements</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <p>Addis Ababa, Ethiopia</p>
+          <p>+251 91 234 5678</p>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2026 Aman Pharma v1.4</p></div>
+    </div>
+  </footer>
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+  <script src="js/app.js"></script>
+  <script>
+    let currentCat = 'all', currentSort = '', currentSearch = '';
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth(); updateCartCount();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('category')) { currentCat = params.get('category'); document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === currentCat)); }
+      loadStore();
+      document.getElementById('newsletterForm').addEventListener('submit', async e => { e.preventDefault(); const email = e.target.querySelector('input').value; const r = await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}); if(r.ok){document.getElementById('newsletterSuccess').style.display='block';e.target.reset();setTimeout(()=>document.getElementById('newsletterSuccess').style.display='none',3000);} });
+    });
+    document.getElementById('categoryFilter').addEventListener('click', e => { if (e.target.classList.contains('filter-btn')) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); e.target.classList.add('active'); currentCat = e.target.dataset.cat; loadStore(); } });
+    document.getElementById('sortSelect').addEventListener('change', e => { currentSort = e.target.value; loadStore(); });
+    document.getElementById('searchInput').addEventListener('input', e => { currentSearch = e.target.value; loadStore(); });
+    async function loadStore() {
+      const params = new URLSearchParams({ category: currentCat, sort: currentSort, search: currentSearch });
+      const grid = document.getElementById('storeGrid');
+      let products;
+      try {
+        const res = await fetch('/api/products?' + params);
+        ({ products } = await res.json());
+      } catch (e) { grid.innerHTML = apiUnavailableNote(); return; }
+      if (!products.length) { grid.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;padding:40px">No products found. Try a different search.</p>'; return; }
+      grid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <div class="product-image cat${(p.id % 6) + 1}"><span style="font-size:3rem">${p.icon}</span>${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}</div>
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <p>${p.description}</p>
+            <div class="price-row">
+              <div><span class="price">Br ${p.price}</span><span class="price-old">Br ${p.originalPrice}</span></div>
+              <span class="stock">Stock: ${p.stock}</span>
+            </div>
+            <button class="btn-add" onclick="addToCart(${p.id})">Add to cart</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.addEventListener('scroll', () => { document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none'; });
+  </script>
+</body>
+</html>

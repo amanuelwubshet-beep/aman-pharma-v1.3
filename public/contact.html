@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact us — Aman Pharma v1.4</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+      </a>
+      <nav class="nav-pill" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="store.html">Store</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="auth.html" class="nav-login" id="authNav">Login</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero mesh">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container">
+      <span class="eyebrow">Get in touch</span>
+      <h1>Contact us</h1>
+      <p>Questions about an order, a product or a partnership? We'd love to hear from you — reach out any time.</p>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-form">
+          <h3>Send us a message</h3>
+          <form id="contactForm">
+            <div class="form-group"><label>Full name</label><input type="text" id="cName" required></div>
+            <div class="form-group"><label>Email address</label><input type="email" id="cEmail" required></div>
+            <div class="form-group"><label>Phone number</label><input type="tel" id="cPhone"></div>
+            <div class="form-group"><label>Subject</label><select id="cSubject"><option>General inquiry</option><option>Product inquiry</option><option>Bulk order</option><option>Partnership</option><option>Complaint</option><option>Feedback</option></select></div>
+            <div class="form-group"><label>Message</label><textarea id="cMessage" required></textarea></div>
+            <button type="submit" class="btn-primary">Send message</button>
+          </form>
+          <div class="success-message" id="contactSuccess">Message sent successfully! We'll get back to you soon.</div>
+        </div>
+        <div class="contact-info-cards">
+          <div class="info-card"><div class="info-card-icon">📍</div><div><h4>Our office</h4><p>Bole Road Pharma Hub<br>Addis Ababa 1000, Ethiopia</p></div></div>
+          <div class="info-card"><div class="info-card-icon">📞</div><div><h4>Phone</h4><p>+251 91 234 5678<br>+251 11 567 8900</p></div></div>
+          <div class="info-card"><div class="info-card-icon">✉️</div><div><h4>Email</h4><p>info@amanpharma.com<br>support@amanpharma.com</p></div></div>
+          <div class="info-card"><div class="info-card-icon">🕐</div><div><h4>Working hours</h4><p>Monday – Saturday: 9 AM – 9 PM<br>Sunday: 10 AM – 6 PM</p></div></div>
+          <div class="info-card"><div class="info-card-icon">🚚</div><div><h4>Delivery</h4><p>Pan-Ethiopia delivery<br>Free on orders above Br 500</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="logo">
+            <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+            <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+          </a>
+          <p>Quality healthcare for everyone.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="store.html">Store</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="store.html?category=antibiotics">Antibiotics</a></li>
+            <li><a href="store.html?category=supplements">Supplements</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <p>Addis Ababa, Ethiopia</p>
+          <p>+251 91 234 5678</p>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2026 Aman Pharma v1.4</p></div>
+    </div>
+  </footer>
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { updateNavAuth(); updateCartCount(); });
+    document.getElementById('contactForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = { name: document.getElementById('cName').value, email: document.getElementById('cEmail').value, phone: document.getElementById('cPhone').value, subject: document.getElementById('cSubject').value, message: document.getElementById('cMessage').value };
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (res.ok) { document.getElementById('contactSuccess').style.display = 'block'; e.target.reset(); setTimeout(() => document.getElementById('contactSuccess').style.display = 'none', 4000); }
+    });
+    window.addEventListener('scroll', () => { document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none'; });
+  </script>
+</body>
+</html>

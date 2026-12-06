@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Aman Pharma v1.4</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a href="index.html" class="logo">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>Admin v1.4</em></span>
+      </a>
+      <ul class="admin-nav">
+        <li><a href="#" data-section="dashboard" class="active">📊 Dashboard</a></li>
+        <li><a href="#" data-section="products">💊 Products</a></li>
+        <li><a href="#" data-section="orders">📦 Orders</a></li>
+        <li><a href="#" data-section="users">👥 Users</a></li>
+        <li><a href="#" data-section="messages">✉️ Messages</a></li>
+        <li><a href="index.html" class="nav-btn" style="margin:15px 20px;justify-content:center">⬅ Back to Site</a></li>
+        <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+      </ul>
+    </aside>
+    <main class="admin-main" id="adminMain">
+      <div class="admin-topbar">
+        <h2 id="adminTitle">Dashboard</h2>
+        <span style="color:var(--text-muted);font-size:0.9rem" id="adminUser"></span>
+      </div>
+
+      <div class="admin-section active" id="section-dashboard">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><h4>Total Users</h4><div class="num" id="stUsers">-</div></div>
+          <div class="stat-card"><h4>Total Products</h4><div class="num" id="stProducts">-</div></div>
+          <div class="stat-card"><h4>Total Orders</h4><div class="num" id="stOrders">-</div></div>
+          <div class="stat-card"><h4>Total Revenue</h4><div class="num" id="stRevenue">-</div></div>
+          <div class="stat-card" style="border-left-color:var(--green)"><h4>Pending Orders</h4><div class="num" id="stPending">-</div></div>
+          <div class="stat-card" style="border-left-color:var(--brown)"><h4>Unread Messages</h4><div class="num" id="stMessages">-</div></div>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Recent Orders</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentOrdersTable"></tbody></table></div>
+      </div>
+
+      <div class="admin-section" id="section-products">
+        <div class="add-product-form">
+          <h3>➕ Add New Product</h3>
+          <form id="productForm">
+            <div class="form-row">
+              <div class="form-group"><label>Product Name</label><input type="text" id="pName" required></div>
+              <div class="form-group"><label>Category</label><select id="pCat"><option>antibiotics</option><option>pain-relief</option><option>supplements</option><option>allergy</option><option>gastro</option><option>diabetes</option><option>cardio</option><option>cold-flu</option></select></div>
+              <div class="form-group"><label>Price (Rs)</label><input type="number" id="pPrice" required></div>
+              <div class="form-group"><label>Original Price (Rs)</label><input type="number" id="pOrigPrice"></div>
+              <div class="form-group"><label>Stock</label><input type="number" id="pStock" required></div>
+              <div class="form-group"><label>Badge (optional)</label><input type="text" id="pBadge" placeholder="e.g. Popular"></div>
+            </div>
+            <div class="form-group"><label>Description</label><textarea id="pDesc" style="resize:vertical;min-height:60px" required></textarea></div>
+            <button type="submit" class="btn-primary">Add Product</button>
+          </form>
+        </div>
+        <div class="add-product-form">
+          <h3>📦 Add Many Products</h3>
+          <p class="pwd-hint">One product per line, fields separated by <code>|</code> (or commas if there is no <code>|</code>):<br>
+            <code>name | category | price | original price | stock | badge | description</code><br>
+            Leave original price or badge empty if not needed. Categories: antibiotics, pain-relief, supplements, allergy, gastro, diabetes, cardio, cold-flu.</p>
+          <textarea id="bulkText" rows="7" style="width:100%;resize:vertical;font-family:monospace;font-size:0.85rem;margin-top:10px" placeholder="Amoxicillin 250mg | antibiotics | 210 | 250 | 100 | Popular | Broad-spectrum antibiotic"></textarea>
+          <div style="display:flex;gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="bulkFile" accept=".txt,.csv">
+            <button type="button" class="btn-primary" id="bulkAdd">Add all products</button>
+          </div>
+          <div id="bulkResult" style="margin-top:12px;font-size:0.88rem"></div>
+        </div>
+        <div class="add-product-form">
+          <h3>📗 Import Products from Excel</h3>
+          <p class="pwd-hint">Download the template, fill in one product per row, then upload the file (.xlsx). The first sheet is read; the first row must hold the headings: <code>name, category, price, original price, stock, badge, description</code>.</p>
+          <div style="display:flex;gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="action-btn" id="xlsxTemplate">Download template</button>
+            <input type="file" id="xlsxFile" accept=".xlsx">
+            <button type="button" class="btn-primary" id="xlsxImport">Import Excel file</button>
+          </div>
+          <div id="xlsxResult" style="margin-top:12px;font-size:0.88rem"></div>
+        </div>
+        <div class="bulk-bar" style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+          <span id="selCount" style="font-size:0.88rem">0 selected</span>
+          <button type="button" class="action-btn del" id="bulkDelete" disabled>Delete selected</button>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th style="width:40px"><input type="checkbox" id="selAll" aria-label="Select all products"></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Badge</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+      </div>
+
+      <div class="admin-section" id="section-orders">
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+      </div>
+
+      <div class="admin-section" id="section-users">
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+      </div>
+
+      <div class="admin-section" id="section-messages">
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="messagesTable"></tbody></table></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!isLoggedIn() || IS_FILE_MODE) { window.location.href = 'auth.html'; return; }
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user.role !== 'admin') { alert('Admin access only'); window.location.href = 'index.html'; return; }
+      document.getElementById('adminUser').textContent = 'Welcome, ' + user.name;
+      loadDashboard();
+      adminGuard();
+    });
+    document.querySelectorAll('.admin-nav a[data-section]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('.admin-nav a').forEach(x => x.classList.remove('active'));
+        a.classList.add('active');
+        const sec = a.dataset.section;
+        document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('section-' + sec).classList.add('active');
+        const titles = { dashboard: 'Dashboard', products: 'Products Management', orders: 'Order Management', users: 'User Management', messages: 'Customer Messages' };
+        document.getElementById('adminTitle').textContent = titles[sec];
+        if (sec === 'products') loadProductsTable();
+        if (sec === 'orders') loadOrdersTable();
+        if (sec === 'users') loadUsersTable();
+        if (sec === 'messages') loadMessagesTable();
+      });
+    });
+    async function adminGuard() { const r = await fetch('/api/auth/me', { headers: authHeaders() }); if (r.status === 401) { localStorage.clear(); window.location.href = 'auth.html'; } }
+    async function loadDashboard() {
+      const res = await fetch('/api/admin/stats', { headers: authHeaders() });
+      if (!res.ok && res.status === 403) { window.location.href = 'index.html'; return; }
+      const s = await res.json();
+      document.getElementById('stUsers').textContent = s.totalUsers;
+      document.getElementById('stProducts').textContent = s.totalProducts;
+      document.getElementById('stOrders').textContent = s.totalOrders;
+      document.getElementById('stRevenue').textContent = 'Br ' + s.totalRevenue;
+      document.getElementById('stPending').textContent = s.pendingOrders;
+      document.getElementById('stMessages').textContent = s.unreadMessages;
+      const ordersRes = await fetch('/api/orders', { headers: authHeaders() });
+      const { orders } = await ordersRes.json();
+      document.getElementById('recentOrdersTable').innerHTML = orders.slice(-5).reverse().map(o => `<tr><td>#${o.id}</td><td>Br ${o.total}</td><td><span class="badge ${o.status==='delivered'?'green':o.status==='shipped'?'gold':'brown'}">${o.status}</span></td><td>${o.date}</td></tr>`).join('');
+    }
+    // Escape anything typed by a person before it goes into HTML.
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Excel: download the template, then upload a filled-in .xlsx file.
+    document.getElementById('xlsxTemplate').addEventListener('click', async () => {
+      const res = await fetch('/api/admin/products/template', { headers: authHeaders() });
+      if (!res.ok) { alert('Could not download the template.'); return; }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aman-pharma-products-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('xlsxImport').addEventListener('click', async () => {
+      const out = document.getElementById('xlsxResult');
+      const file = document.getElementById('xlsxFile').files[0];
+      if (!file) { out.textContent = 'Choose an .xlsx file first.'; return; }
+      if (file.size > 4 * 1024 * 1024) { out.textContent = 'That file is larger than 4 MB. Split it into smaller files.'; return; }
+      out.textContent = 'Importing…';
+
+      // Read the file as base64 so it can be sent as JSON.
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/admin/products/import-xlsx', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ file: base64 }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { out.innerHTML = `<span style="color:#b42318">${esc(data.error || 'The import failed.')}</span>`; return; }
+
+      let html = `<strong>${data.created} product${data.created === 1 ? '' : 's'} imported from ${esc(file.name)}.</strong>`;
+      if (data.errors.length) {
+        html += `<div style="color:#b42318;margin-top:6px">${data.errors.length} row${data.errors.length === 1 ? '' : 's'} not imported. Fix these rows in the spreadsheet and import again:</div>` +
+          '<ul style="margin:6px 0 0 18px">' + data.errors.map(er => `<li>Row ${er.row}${er.name ? ` (${esc(er.name)})` : ''}: ${esc(er.problems.join(', '))}</li>`).join('') + '</ul>';
+      }
+      out.innerHTML = html;
+      document.getElementById('xlsxFile').value = '';
+      loadProductsTable(); loadDashboard();
+    });
+    const selected = new Set();
+
+    async function loadProductsTable() {
+      const { products } = await (await fetch('/api/products')).json();
+      // Drop selections for products that no longer exist.
+      const ids = new Set(products.map(p => p.id));
+      for (const id of [...selected]) if (!ids.has(id)) selected.delete(id);
+      document.getElementById('productsTable').innerHTML = products.map(p => `<tr><td><input type="checkbox" class="rowSel" value="${p.id}" ${selected.has(p.id) ? 'checked' : ''} aria-label="Select ${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>Br ${esc(p.price)}</td><td>${esc(p.stock)}</td><td>${esc(p.badge || '-')}</td><td><button class="action-btn del" onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join('');
+      updateSelection();
+    }
+
+    function updateSelection() {
+      const boxes = [...document.querySelectorAll('.rowSel')];
+      document.getElementById('selCount').textContent = `${selected.size} selected`;
+      document.getElementById('bulkDelete').disabled = selected.size === 0;
+      const all = document.getElementById('selAll');
+      all.checked = boxes.length > 0 && boxes.every(b => b.checked);
+      all.indeterminate = selected.size > 0 && !all.checked;
+    }
+
+    document.getElementById('productsTable').addEventListener('change', e => {
+      if (!e.target.classList.contains('rowSel')) return;
+      const id = Number(e.target.value);
+      if (e.target.checked) selected.add(id); else selected.delete(id);
+      updateSelection();
+    });
+
+    document.getElementById('selAll').addEventListener('change', e => {
+      document.querySelectorAll('.rowSel').forEach(b => {
+        b.checked = e.target.checked;
+        const id = Number(b.value);
+        if (e.target.checked) selected.add(id); else selected.delete(id);
+      });
+      updateSelection();
+    });
+
+    document.getElementById('bulkDelete').addEventListener('click', async () => {
+      const ids = [...selected];
+      if (ids.length === 0) return;
+      if (!confirm(`Delete ${ids.length} selected product${ids.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+      const res = await fetch('/api/admin/products/bulk-delete', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+      if (!res.ok) { alert('Could not delete the selected products.'); return; }
+      selected.clear();
+      loadProductsTable(); loadDashboard();
+    });
+
+    // One product per line. Uses "|" if the line has one, otherwise commas.
+    // Everything after the 6th field is the description, so it may contain the separator.
+    function parseBulk(text) {
+      return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((line, i) => {
+        const d = line.includes('|') ? '|' : ',';
+        const f = line.split(d).map(s => s.trim());
+        const [name, category, price, originalPrice, stock, badge] = f;
+        return {
+          row: i + 1,
+          name: name || '',
+          category: category || '',
+          price: price === undefined || price === '' ? '' : Number(price),
+          originalPrice: originalPrice ? Number(originalPrice) : '',
+          stock: stock === undefined || stock === '' ? '' : Number(stock),
+          badge: badge || '',
+          description: f.slice(6).join(d).trim(),
+        };
+      });
+    }
+
+    document.getElementById('bulkFile').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (file) document.getElementById('bulkText').value = await file.text();
+    });
+
+    document.getElementById('bulkAdd').addEventListener('click', async () => {
+      const text = document.getElementById('bulkText').value;
+      const out = document.getElementById('bulkResult');
+      if (!text.trim()) { out.textContent = 'Paste or load a list first.'; return; }
+      const products = parseBulk(text);
+      out.textContent = 'Adding…';
+      const res = await fetch('/api/admin/products/bulk', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ products }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { out.innerHTML = `<span style="color:#b42318">${esc(data.error || 'Could not add the products.')}</span>`; return; }
+
+      let html = `<strong>${data.created} product${data.created === 1 ? '' : 's'} added.</strong>`;
+      if (data.errors.length) {
+        html += `<div style="color:#b42318;margin-top:6px">${data.errors.length} row${data.errors.length === 1 ? '' : 's'} not added. Fix them and add again:</div><ul style="margin:6px 0 0 18px">` +
+          data.errors.map(er => `<li>Row ${er.row}${er.name ? ` (${esc(er.name)})` : ''}: ${esc(er.problems.join(', '))}</li>`).join('') + '</ul>';
+        // Keep only the rows that failed, so they can be corrected and added again.
+        const failedRows = new Set(data.errors.map(er => er.row));
+        document.getElementById('bulkText').value = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).filter((_, i) => failedRows.has(i + 1)).join('\n');
+      } else {
+        document.getElementById('bulkText').value = '';
+      }
+      out.innerHTML = html;
+      loadProductsTable(); loadDashboard();
+    });
+    async function deleteProduct(id) { if (!confirm('Delete product?')) return; await fetch('/api/admin/products/' + id, { method: 'DELETE', headers: authHeaders() }); loadProductsTable(); loadDashboard(); }
+    document.getElementById('productForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = { name: document.getElementById('pName').value, category: document.getElementById('pCat').value, price: +document.getElementById('pPrice').value, originalPrice: +document.getElementById('pOrigPrice').value || +document.getElementById('pPrice').value, stock: +document.getElementById('pStock').value, badge: document.getElementById('pBadge').value, description: document.getElementById('pDesc').value };
+      await fetch('/api/admin/products', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      e.target.reset(); loadProductsTable(); loadDashboard();
+    });
+    async function loadOrdersTable() {
+      const { orders } = await (await fetch('/api/orders', { headers: authHeaders() })).json();
+      document.getElementById('ordersTable').innerHTML = orders.map(o => `<tr><td>#${o.id}</td><td>User #${o.userId}</td><td>${o.items.reduce((s,i)=>s+i.qty,0)} items</td><td>Br ${o.total}</td><td><span class="badge ${o.status==='delivered'?'green':o.status==='shipped'?'gold':'brown'}">${o.status}</span></td><td>${o.date}</td><td><select onchange="updateOrderStatus(${o.id},this.value)" style="padding:6px;border-radius:6px;border:1px solid #ddd;font-family:'Poppins',sans-serif"><option ${o.status==='processing'?'selected':''}>processing</option><option ${o.status==='shipped'?'selected':''}>shipped</option><option ${o.status==='delivered'?'selected':''}>delivered</option><option ${o.status==='cancelled'?'selected':''}>cancelled</option></select></td></tr>`).join('');
+    }
+    async function updateOrderStatus(id, status) { await fetch('/api/admin/orders/' + id, { method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }); loadDashboard(); }
+    async function loadUsersTable() {
+      const { users } = await (await fetch('/api/admin/users', { headers: authHeaders() })).json();
+      document.getElementById('usersTable').innerHTML = users.map(u => `<tr><td>${u.name}</td><td>${u.email}</td><td><span class="badge ${u.role==='admin'?'gold':'green'}">${u.role}</span></td><td>${u.joined}</td><td>${u.role !== 'admin' ? `<button class="action-btn del" onclick="deleteUser(${u.id})">Delete</button>` : '-'}</td></tr>`).join('');
+    }
+    async function deleteUser(id) { if (!confirm('Delete user?')) return; await fetch('/api/admin/users/' + id, { method: 'DELETE', headers: authHeaders() }); loadUsersTable(); }
+    async function loadMessagesTable() {
+      const { messages } = await (await fetch('/api/admin/messages', { headers: authHeaders() })).json();
+      document.getElementById('messagesTable').innerHTML = messages.map(m => `<tr><td>${m.name}</td><td>${m.email}</td><td>${m.subject}</td><td style="max-width:250px">${m.message}</td><td>${m.date}</td><td><span class="badge ${m.read?'green':'brown'}">${m.read?'read':'unread'}</span></td><td><button class="action-btn del" onclick="deleteMessage(${m.id})">Delete</button></td></tr>`).join('');
+    }
+    async function deleteMessage(id) { await fetch('/api/admin/messages/' + id, { method: 'DELETE', headers: authHeaders() }); loadMessagesTable(); loadDashboard(); }
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+  </script>
+</body>
+</html>

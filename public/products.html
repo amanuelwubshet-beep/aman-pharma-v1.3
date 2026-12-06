@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Aman Pharma v1.4</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+      </a>
+      <nav class="nav-pill" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html" class="active">Products</a>
+        <a href="store.html">Store</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="auth.html" class="nav-login" id="authNav">Login</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero mesh">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container">
+      <span class="eyebrow">Catalogue</span>
+      <h1>Our products</h1>
+      <p>A comprehensive range of quality pharmaceuticals across antibiotics, supplements, diabetes care, cardiovascular health and more.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="category-filter" id="categoryFilter">
+        <button class="filter-btn active" data-cat="all">All products</button>
+        <button class="filter-btn" data-cat="antibiotics">Antibiotics</button>
+        <button class="filter-btn" data-cat="pain-relief">Pain relief</button>
+        <button class="filter-btn" data-cat="supplements">Supplements</button>
+        <button class="filter-btn" data-cat="allergy">Allergy</button>
+        <button class="filter-btn" data-cat="gastro">Gastro</button>
+        <button class="filter-btn" data-cat="diabetes">Diabetes</button>
+        <button class="filter-btn" data-cat="cardio">Cardiovascular</button>
+        <button class="filter-btn" data-cat="cold-flu">Cold &amp; flu</button>
+      </div>
+      <div class="products-page-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section why-us">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Why Aman Pharma</div>
+        <h2>The Aman advantage</h2>
+        <p>Four things that happen before any product reaches your hands.</p>
+      </div>
+      <div class="why-us-grid">
+        <div class="why-card"><div class="icon">🔬</div><h3>Lab tested</h3><p>Every batch is tested in NABL-accredited laboratories.</p></div>
+        <div class="why-card"><div class="icon">📦</div><h3>Safe packaging</h3><p>Temperature-controlled packaging for product integrity.</p></div>
+        <div class="why-card"><div class="icon">💊</div><h3>Genuine medicines</h3><p>100% authentic products sourced from licensed manufacturers.</p></div>
+        <div class="why-card"><div class="icon">⚡</div><h3>Quick dispatch</h3><p>Orders shipped within 24 hours of placement.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="logo">
+            <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+            <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+          </a>
+          <p>Quality healthcare for everyone.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="store.html">Store</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="store.html?category=antibiotics">Antibiotics</a></li>
+            <li><a href="store.html?category=supplements">Supplements</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <p>Addis Ababa, Ethiopia</p>
+          <p>+251 91 234 5678</p>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2026 Aman Pharma v1.4</p></div>
+    </div>
+  </footer>
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+  <script src="js/app.js"></script>
+  <script>
+    let currentCat = 'all';
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth(); updateCartCount();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('category')) { currentCat = params.get('category'); document.querySelectorAll('.filter-btn').forEach(b => { b.classList.toggle('active', b.dataset.cat === currentCat); }); }
+      loadProducts();
+    });
+    document.getElementById('categoryFilter').addEventListener('click', e => {
+      if (e.target.classList.contains('filter-btn')) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentCat = e.target.dataset.cat;
+        loadProducts();
+      }
+    });
+    async function loadProducts() {
+      const grid = document.getElementById('productsGrid');
+      let products;
+      try {
+        const res = await fetch('/api/products?category=' + currentCat);
+        ({ products } = await res.json());
+      } catch (e) { grid.innerHTML = apiUnavailableNote(); return; }
+      grid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <div class="product-image cat${(p.id % 6) + 1}"><span style="font-size:3rem">${p.icon}</span>${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}</div>
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <p>${p.description}</p>
+            <div class="price-row">
+              <div><span class="price">Br ${p.price}</span><span class="price-old">Br ${p.originalPrice}</span></div>
+              <span class="stock">${p.stock} in stock</span>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:10px">
+              <a href="store.html" class="btn-outline">View in store →</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.addEventListener('scroll', () => { document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none'; });
+  </script>
+</body>
+</html>
