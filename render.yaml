@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: aman-pharma-v1.4
+    name: aman-pharma-v1.3
     env: node
     region: oregon
     plan: free
-    buildCommand: npm install
+    autoDeploy: true
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -12,3 +13,9 @@ services:
         value: "20"
       - key: NODE_ENV
         value: production
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

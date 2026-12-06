@@ -5,6 +5,9 @@ const XLSX = require('xlsx');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'Wubshet';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'wubshet@amanpharma.com';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
 // Excel files are sent as base64 inside JSON, so allow a larger body than the default.
 app.use(express.json({ limit: '5mb' }));
@@ -14,7 +17,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // In-memory data store
 const store = {
   users: [
-    { id: 1, name: 'Wubshet', email: 'wubshet@amanpharma.com', password: hashPassword('admin123'), role: 'admin', joined: '2024-01-01' },
+    { id: 1, name: ADMIN_USERNAME, email: ADMIN_EMAIL, password: hashPassword(ADMIN_PASSWORD), role: 'admin', joined: '2024-01-01' },
     { id: 2, name: 'Aman', email: 'aman@amanpharma.com', password: hashPassword('user123'), role: 'user', joined: '2024-06-15' },
     { id: 3, name: 'Selam Tesfaye', email: 'selam@gmail.com', password: hashPassword('user123'), role: 'user', joined: '2025-01-10' }
   ],
@@ -238,11 +241,31 @@ app.delete('/api/admin/users/:id', authMiddleware, adminMiddleware, (req, res) =
   res.json({ message: 'User deleted' });
 });
 
+function nextProductId() {
+  return store.products.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+}
+
 app.post('/api/admin/products', authMiddleware, adminMiddleware, (req, res) => {
-  const { name, category, price, originalPrice, stock, description, badge, icon } = req.body;
+  const { name, category, price, originalPrice, stock, description, badge, icon } = req.body || {};
+  if (!name || !String(name).trim()) return res.status(400).json({ error: 'name is required' });
+  if (!category || !PRODUCT_CATEGORIES.has(String(category).trim())) return res.status(400).json({ error: `unknown category "${category || ''}"` });
+  const priceNum = Number(price);
+  const stockNum = Number(stock);
+  const hasOriginal = originalPrice !== undefined && originalPrice !== null && originalPrice !== '';
+  const originalNum = hasOriginal ? Number(originalPrice) : priceNum;
+  if (!Number.isFinite(priceNum) || priceNum < 0) return res.status(400).json({ error: 'price must be a number, 0 or more' });
+  if (!Number.isInteger(stockNum) || stockNum < 0) return res.status(400).json({ error: 'stock must be a whole number, 0 or more' });
+  if (hasOriginal && (!Number.isFinite(originalNum) || originalNum < 0)) return res.status(400).json({ error: 'original price must be a number, 0 or more' });
   const product = {
-    id: Math.max(...store.products.map(p => p.id)) + 1,
-    name, category, price, originalPrice: originalPrice || price, stock, description, badge: badge || '', icon: icon || '💊'
+    id: nextProductId(),
+    name: String(name).trim(),
+    category: String(category).trim(),
+    price: priceNum,
+    originalPrice: originalNum,
+    stock: stockNum,
+    description: String(description ?? '').trim(),
+    badge: String(badge ?? '').trim(),
+    icon: String(icon ?? '').trim() || '💊'
   };
   store.products.push(product);
   res.json({ product });
@@ -452,6 +475,36 @@ Object.entries(routes).forEach(([route, file]) => {
   });
 });
 
-app.listen(PORT, () => {
+// SPA/static fallback: unknown non-API GETs serve index.html; unknown API routes 404 JSON.
+app.use((req, res) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/api')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  if (req.method === 'GET') {
+    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
+  return res.status(404).json({ error: 'Not found' });
+});
+
+// Centralized error handler (bad JSON, thrown errors, etc.) — keep deploys alive and return JSON.
+app.use((err, req, res, _next) => {
+  console.error('Unhandled error:', err && err.stack ? err.stack : err);
+  if (res.headersSent) return;
+  const status = Number(err && err.status) || Number(err && err.statusCode) || 500;
+  const safeStatus = status >= 400 && status < 600 ? status : 500;
+  res.status(safeStatus).json({ error: safeStatus === 500 ? 'Internal server error' : (err.message || 'Error') });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Aman Pharma v1.4 running on http://localhost:${PORT}`);
+});
+
+// Fail fast with a clear message instead of an unhandled 'error' event (e.g. EADDRINUSE).
+server.on('error', (err) => {
+  console.error(`Server failed to start on port ${PORT}:`, err && err.message ? err.message : err);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
 });
