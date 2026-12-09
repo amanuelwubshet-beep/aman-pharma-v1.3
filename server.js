@@ -6,7 +6,7 @@ const XLSX = require('xlsx');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'Wubshet';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'wubshet@amanpharma.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'wubshetbezu@gmail.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
 // Excel files are sent as base64 inside JSON, so allow a larger body than the default.
