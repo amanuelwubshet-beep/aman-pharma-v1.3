@@ -1925,3 +1925,6 @@ body.auth-page {
 .news-link:hover svg { transform: translateX(4px); }
 @media (max-width: 980px) { .news-grid { grid-template-columns: 1fr; } }
 @media (min-width: 981px) and (max-width: 1200px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.news-card-media img, .news-card-media video, .news-card-media iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; position: relative; z-index: 1; }
+.news-card-media.has-media { background: #0b1a14; }
+.news-card-media.has-media::after { display: none; }

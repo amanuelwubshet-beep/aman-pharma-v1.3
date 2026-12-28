@@ -120,6 +120,17 @@
             </div>
           </div>
           <div class="form-group"><label>Summary *</label><textarea id="newsSummary" rows="3" placeholder="Short news summary..." style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font:inherit;resize:vertical"></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Media type</label>
+              <select id="newsMediaType">
+                <option value="">None</option>
+                <option value="image">Photo</option>
+                <option value="video">Video</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:2"><label>Photo/Video URL (or upload photo below)</label><input id="newsMediaUrl" placeholder="https://... (image or video link)"></div>
+          </div>
+          <div class="form-group"><label>Upload photo (optional, small image)</label><input id="newsMediaFile" type="file" accept="image/*"><div id="newsMediaPreview" style="margin-top:8px"></div></div>
           <button class="btn-primary" id="newsSubmitBtn" onclick="addNews()">Add News</button>
           <button class="btn-secondary" id="newsCancelBtn" onclick="cancelNewsEdit()" style="display:none;margin-left:8px">Cancel</button>
         </div>
@@ -335,6 +346,41 @@
 
     // NEWS
     let editingNewsId = null;
+    function readNewsFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+    function renderNewsMediaPreview(url, type) {
+      const el = document.getElementById('newsMediaPreview');
+      if (!url) { el.innerHTML = ''; return; }
+      if (type === 'video') {
+        const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]+)/);
+        if (yt) { el.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}" style="width:100%;max-width:420px;height:220px;border:0;border-radius:10px" allowfullscreen></iframe>`; return; }
+        el.innerHTML = `<video src="${url}" controls style="width:100%;max-width:420px;border-radius:10px"></video>`;
+      } else {
+        el.innerHTML = `<img src="${url}" alt="Preview" style="width:100%;max-width:420px;border-radius:10px;display:block">`;
+      }
+    }
+    document.addEventListener('change', async (e) => {
+      if (e.target && e.target.id === 'newsMediaFile') {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 2.5 * 1024 * 1024) { alert('Image is too large. Please use an image under 2.5MB or paste a URL.'); e.target.value = ''; return; }
+        const dataUrl = await readNewsFileAsDataUrl(file);
+        document.getElementById('newsMediaUrl').value = dataUrl;
+        document.getElementById('newsMediaType').value = 'image';
+        renderNewsMediaPreview(dataUrl, 'image');
+      }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'newsMediaUrl' || e.target.id === 'newsMediaType')) {
+        renderNewsMediaPreview(document.getElementById('newsMediaUrl').value.trim(), document.getElementById('newsMediaType').value);
+      }
+    });
     async function loadNewsTable() {
       const res = await fetch('/api/news');
       const { news } = await res.json();
@@ -342,7 +388,7 @@
         <tr>
           <td>${n.date || ''}</td>
           <td><span class="badge green">${n.category || ''}</span></td>
-          <td><strong>${n.title || ''}</strong></td>
+          <td><strong>${n.title || ''}</strong>${n.mediaType ? ` <span class="badge" style="background:#eef7fb;color:#0a5a78">${n.mediaType}</span>` : ''}</td>
           <td style="max-width:360px">${(n.summary || '').slice(0, 90)}${(n.summary || '').length > 90 ? '...' : ''}</td>
           <td>
             <button class="btn-edit" onclick='editNews(${JSON.stringify(n.id)})'>Edit</button>
@@ -361,6 +407,10 @@
       document.getElementById('newsIcon').value = n.icon || '';
       document.getElementById('newsTone').value = n.tone || 'blue';
       document.getElementById('newsSummary').value = n.summary || '';
+      document.getElementById('newsMediaType').value = n.mediaType || '';
+      document.getElementById('newsMediaUrl').value = n.mediaUrl || '';
+      document.getElementById('newsMediaFile').value = '';
+      renderNewsMediaPreview(n.mediaUrl || '', n.mediaType || '');
       document.getElementById('newsSubmitBtn').textContent = 'Update News';
       document.getElementById('newsCancelBtn').style.display = 'inline-block';
       document.getElementById('newsTitle').focus();
@@ -373,6 +423,10 @@
       document.getElementById('newsIcon').value = '';
       document.getElementById('newsTone').value = 'blue';
       document.getElementById('newsSummary').value = '';
+      document.getElementById('newsMediaType').value = '';
+      document.getElementById('newsMediaUrl').value = '';
+      document.getElementById('newsMediaFile').value = '';
+      renderNewsMediaPreview('', '');
       document.getElementById('newsSubmitBtn').textContent = 'Add News';
       document.getElementById('newsCancelBtn').style.display = 'none';
     }
@@ -383,9 +437,13 @@
         date: document.getElementById('newsDate').value,
         icon: document.getElementById('newsIcon').value.trim(),
         tone: document.getElementById('newsTone').value,
-        summary: document.getElementById('newsSummary').value.trim()
+        summary: document.getElementById('newsSummary').value.trim(),
+        mediaType: document.getElementById('newsMediaType').value,
+        mediaUrl: document.getElementById('newsMediaUrl').value.trim()
       };
       if (!payload.title || !payload.summary) { alert('Title and summary are required'); return; }
+      if (payload.mediaType && !payload.mediaUrl) { alert('Please provide a photo/video URL or upload a photo.'); return; }
+      if (payload.mediaUrl && !payload.mediaType) { payload.mediaType = payload.mediaUrl.match(/\.(mp4|webm|ogg)(\?|#|$)/i) ? 'video' : 'image'; }
       const url = editingNewsId ? '/api/admin/news/' + editingNewsId : '/api/admin/news';
       const method = editingNewsId ? 'PUT' : 'POST';
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(payload) });

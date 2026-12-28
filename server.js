@@ -55,12 +55,12 @@ const store = {
     { email: 'sub2@yahoo.com', date: '2026-02-14' }
   ],
   news: [
-    { id: 1, title: 'Delivery now reaching more cities across Ethiopia', category: 'Announcement', date: '2026-04-10', icon: '🚚', tone: 'blue', summary: 'We’ve expanded our delivery network so more communities can access genuine, EFDA-certified medicines right at their doorstep. Our team is working to bring fast, reliable service to even more locations.' },
-    { id: 2, title: 'How to store your medicines safely at home', category: 'Health tip', date: '2026-03-28', icon: '🩺', tone: 'green', summary: 'Keep medicines in a cool, dry place away from direct sunlight. Always store them out of children’s reach, check expiry dates regularly, and keep medicines in their original packaging for safety.' },
-    { id: 3, title: 'New wellness and supplement products now in stock', category: 'New arrivals', date: '2026-03-15', icon: '🌿', tone: 'warm', summary: 'Explore our latest range of vitamins and wellness essentials, carefully selected to support your everyday health. Visit our store to see what’s new and find the right supplements for you.' },
-    { id: 4, title: 'Why completing your antibiotic course matters', category: 'Health tip', date: '2026-02-20', icon: '💊', tone: 'green', summary: 'Even when you start feeling better, finishing your prescribed antibiotic course helps fully treat the infection and prevents antibiotic resistance. Always follow your pharmacist’s or doctor’s advice.' },
-    { id: 5, title: 'Supporting local clinics with reliable supply', category: 'Community', date: '2026-02-05', icon: '🤝', tone: 'blue', summary: 'Aman Pharma continues to partner with healthcare providers across Hawassa and beyond, ensuring clinics and pharmacies have access to quality medicines when they need them most.' },
-    { id: 6, title: 'Easy ordering through our online store', category: 'Service update', date: '2026-01-18', icon: '📦', tone: 'warm', summary: 'You can now browse products, place orders, and get medicines delivered with ease. Use code WELCOME10 on your first order for 10% off.' }
+    { id: 1, title: 'Delivery now reaching more cities across Ethiopia', category: 'Announcement', date: '2026-04-10', icon: '🚚', tone: 'blue', mediaUrl: '', mediaType: '', summary: 'We’ve expanded our delivery network so more communities can access genuine, EFDA-certified medicines right at their doorstep. Our team is working to bring fast, reliable service to even more locations.' },
+    { id: 2, title: 'How to store your medicines safely at home', category: 'Health tip', date: '2026-03-28', icon: '🩺', tone: 'green', mediaUrl: '', mediaType: '', summary: 'Keep medicines in a cool, dry place away from direct sunlight. Always store them out of children’s reach, check expiry dates regularly, and keep medicines in their original packaging for safety.' },
+    { id: 3, title: 'New wellness and supplement products now in stock', category: 'New arrivals', date: '2026-03-15', icon: '🌿', tone: 'warm', mediaUrl: '', mediaType: '', summary: 'Explore our latest range of vitamins and wellness essentials, carefully selected to support your everyday health. Visit our store to see what’s new and find the right supplements for you.' },
+    { id: 4, title: 'Why completing your antibiotic course matters', category: 'Health tip', date: '2026-02-20', icon: '💊', tone: 'green', mediaUrl: '', mediaType: '', summary: 'Even when you start feeling better, finishing your prescribed antibiotic course helps fully treat the infection and prevents antibiotic resistance. Always follow your pharmacist’s or doctor’s advice.' },
+    { id: 5, title: 'Supporting local clinics with reliable supply', category: 'Community', date: '2026-02-05', icon: '🤝', tone: 'blue', mediaUrl: '', mediaType: '', summary: 'Aman Pharma continues to partner with healthcare providers across Hawassa and beyond, ensuring clinics and pharmacies have access to quality medicines when they need them most.' },
+    { id: 6, title: 'Easy ordering through our online store', category: 'Service update', date: '2026-01-18', icon: '📦', tone: 'warm', mediaUrl: '', mediaType: '', summary: 'You can now browse products, place orders, and get medicines delivered with ease. Use code WELCOME10 on your first order for 10% off.' }
   ],
   nextUserId: 4,
   nextOrderId: 1004,
@@ -478,8 +478,9 @@ app.get('/api/news', (req, res) => {
 });
 
 app.post('/api/admin/news', authMiddleware, adminMiddleware, (req, res) => {
-  const { title, category, date, icon, tone, summary } = req.body;
+  const { title, category, date, icon, tone, summary, mediaUrl, mediaType } = req.body;
   if (!title || !summary) return res.status(400).json({ error: 'Title and summary are required' });
+  const safeMediaType = ['image', 'video', ''].includes(mediaType) ? mediaType : '';
   const item = {
     id: store.nextNewsId++,
     title: String(title).trim(),
@@ -487,7 +488,9 @@ app.post('/api/admin/news', authMiddleware, adminMiddleware, (req, res) => {
     date: String(date || new Date().toISOString().split('T')[0]).trim(),
     icon: String(icon || '📰').trim(),
     tone: ['green', 'blue', 'warm'].includes(tone) ? tone : 'blue',
-    summary: String(summary).trim()
+    summary: String(summary).trim(),
+    mediaUrl: String(mediaUrl || '').trim(),
+    mediaType: safeMediaType
   };
   store.news.push(item);
   res.json({ news: item });
@@ -496,13 +499,15 @@ app.post('/api/admin/news', authMiddleware, adminMiddleware, (req, res) => {
 app.put('/api/admin/news/:id', authMiddleware, adminMiddleware, (req, res) => {
   const item = store.news.find(n => n.id === parseInt(req.params.id, 10));
   if (!item) return res.status(404).json({ error: 'News not found' });
-  const { title, category, date, icon, tone, summary } = req.body;
+  const { title, category, date, icon, tone, summary, mediaUrl, mediaType } = req.body;
   if (title !== undefined) item.title = String(title).trim();
   if (category !== undefined) item.category = String(category).trim();
   if (date !== undefined) item.date = String(date).trim();
   if (icon !== undefined) item.icon = String(icon).trim();
   if (tone !== undefined && ['green', 'blue', 'warm'].includes(tone)) item.tone = tone;
   if (summary !== undefined) item.summary = String(summary).trim();
+  if (mediaUrl !== undefined) item.mediaUrl = String(mediaUrl).trim();
+  if (mediaType !== undefined && ['image', 'video', ''].includes(mediaType)) item.mediaType = mediaType;
   res.json({ news: item });
 });
 
