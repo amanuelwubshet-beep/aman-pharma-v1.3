@@ -54,9 +54,18 @@ const store = {
     { email: 'sub1@gmail.com', date: '2026-01-01' },
     { email: 'sub2@yahoo.com', date: '2026-02-14' }
   ],
+  news: [
+    { id: 1, title: 'Delivery now reaching more cities across Ethiopia', category: 'Announcement', date: '2026-04-10', icon: '🚚', tone: 'blue', summary: 'We’ve expanded our delivery network so more communities can access genuine, EFDA-certified medicines right at their doorstep. Our team is working to bring fast, reliable service to even more locations.' },
+    { id: 2, title: 'How to store your medicines safely at home', category: 'Health tip', date: '2026-03-28', icon: '🩺', tone: 'green', summary: 'Keep medicines in a cool, dry place away from direct sunlight. Always store them out of children’s reach, check expiry dates regularly, and keep medicines in their original packaging for safety.' },
+    { id: 3, title: 'New wellness and supplement products now in stock', category: 'New arrivals', date: '2026-03-15', icon: '🌿', tone: 'warm', summary: 'Explore our latest range of vitamins and wellness essentials, carefully selected to support your everyday health. Visit our store to see what’s new and find the right supplements for you.' },
+    { id: 4, title: 'Why completing your antibiotic course matters', category: 'Health tip', date: '2026-02-20', icon: '💊', tone: 'green', summary: 'Even when you start feeling better, finishing your prescribed antibiotic course helps fully treat the infection and prevents antibiotic resistance. Always follow your pharmacist’s or doctor’s advice.' },
+    { id: 5, title: 'Supporting local clinics with reliable supply', category: 'Community', date: '2026-02-05', icon: '🤝', tone: 'blue', summary: 'Aman Pharma continues to partner with healthcare providers across Hawassa and beyond, ensuring clinics and pharmacies have access to quality medicines when they need them most.' },
+    { id: 6, title: 'Easy ordering through our online store', category: 'Service update', date: '2026-01-18', icon: '📦', tone: 'warm', summary: 'You can now browse products, place orders, and get medicines delivered with ease. Use code WELCOME10 on your first order for 10% off.' }
+  ],
   nextUserId: 4,
   nextOrderId: 1004,
-  nextMsgId: 3
+  nextMsgId: 3,
+  nextNewsId: 7
 };
 
 function hashPassword(pw) {
@@ -459,6 +468,49 @@ app.post('/api/newsletter', (req, res) => {
   if (store.newsletters.find(n => n.email === email)) return res.status(400).json({ error: 'Already subscribed' });
   store.newsletters.push({ email, date: new Date().toISOString().split('T')[0] });
   res.json({ message: 'Subscribed successfully' });
+});
+
+// ============ NEWS ROUTES ============
+app.get('/api/news', (req, res) => {
+  const news = [...store.news].sort((a, b) => new Date(b.date) - new Date(a.date));
+  const limit = Math.max(0, parseInt(req.query.limit, 10) || 0);
+  res.json({ news: limit ? news.slice(0, limit) : news });
+});
+
+app.post('/api/admin/news', authMiddleware, adminMiddleware, (req, res) => {
+  const { title, category, date, icon, tone, summary } = req.body;
+  if (!title || !summary) return res.status(400).json({ error: 'Title and summary are required' });
+  const item = {
+    id: store.nextNewsId++,
+    title: String(title).trim(),
+    category: String(category || 'Announcement').trim(),
+    date: String(date || new Date().toISOString().split('T')[0]).trim(),
+    icon: String(icon || '📰').trim(),
+    tone: ['green', 'blue', 'warm'].includes(tone) ? tone : 'blue',
+    summary: String(summary).trim()
+  };
+  store.news.push(item);
+  res.json({ news: item });
+});
+
+app.put('/api/admin/news/:id', authMiddleware, adminMiddleware, (req, res) => {
+  const item = store.news.find(n => n.id === parseInt(req.params.id, 10));
+  if (!item) return res.status(404).json({ error: 'News not found' });
+  const { title, category, date, icon, tone, summary } = req.body;
+  if (title !== undefined) item.title = String(title).trim();
+  if (category !== undefined) item.category = String(category).trim();
+  if (date !== undefined) item.date = String(date).trim();
+  if (icon !== undefined) item.icon = String(icon).trim();
+  if (tone !== undefined && ['green', 'blue', 'warm'].includes(tone)) item.tone = tone;
+  if (summary !== undefined) item.summary = String(summary).trim();
+  res.json({ news: item });
+});
+
+app.delete('/api/admin/news/:id', authMiddleware, adminMiddleware, (req, res) => {
+  const idx = store.news.findIndex(n => n.id === parseInt(req.params.id, 10));
+  if (idx === -1) return res.status(404).json({ error: 'News not found' });
+  store.news.splice(idx, 1);
+  res.json({ message: 'News deleted' });
 });
 
 // ============ PAGE ROUTES ============

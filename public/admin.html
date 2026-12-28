@@ -20,6 +20,7 @@
         <li><a href="#" data-section="orders">📦 Orders</a></li>
         <li><a href="#" data-section="users">👥 Users</a></li>
         <li><a href="#" data-section="messages">✉️ Messages</a></li>
+        <li><a href="#" data-section="news">📰 News</a></li>
         <li><a href="index.html" class="nav-btn" style="margin:15px 20px;justify-content:center">⬅ Back to Site</a></li>
         <li><a href="#" onclick="logout()">🚪 Logout</a></li>
       </ul>
@@ -98,6 +99,33 @@
       <div class="admin-section" id="section-messages">
         <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="messagesTable"></tbody></table></div>
       </div>
+
+      <!-- News -->
+      <div class="admin-section" id="section-news">
+        <div class="form-card">
+          <h3>📰 Add News</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Title *</label><input id="newsTitle" placeholder="News title"></div>
+            <div class="form-group"><label>Category</label><input id="newsCategory" placeholder="Announcement / Health tip"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date</label><input id="newsDate" type="date"></div>
+            <div class="form-group"><label>Icon (emoji)</label><input id="newsIcon" placeholder="📰"></div>
+            <div class="form-group"><label>Color tone</label>
+              <select id="newsTone">
+                <option value="blue">Blue</option>
+                <option value="green">Green</option>
+                <option value="warm">Warm</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Summary *</label><textarea id="newsSummary" rows="3" placeholder="Short news summary..." style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font:inherit;resize:vertical"></textarea></div>
+          <button class="btn-primary" id="newsSubmitBtn" onclick="addNews()">Add News</button>
+          <button class="btn-secondary" id="newsCancelBtn" onclick="cancelNewsEdit()" style="display:none;margin-left:8px">Cancel</button>
+        </div>
+
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Category</th><th>Title</th><th>Summary</th><th>Actions</th></tr></thead><tbody id="newsTable"></tbody></table></div>
+      </div>
     </main>
   </div>
 
@@ -119,12 +147,13 @@
         const sec = a.dataset.section;
         document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
         document.getElementById('section-' + sec).classList.add('active');
-        const titles = { dashboard: 'Dashboard', products: 'Products Management', orders: 'Order Management', users: 'User Management', messages: 'Customer Messages' };
+        const titles = { dashboard: 'Dashboard', products: 'Products Management', orders: 'Order Management', users: 'User Management', messages: 'Customer Messages', news: 'News Management' };
         document.getElementById('adminTitle').textContent = titles[sec];
         if (sec === 'products') loadProductsTable();
         if (sec === 'orders') loadOrdersTable();
         if (sec === 'users') loadUsersTable();
         if (sec === 'messages') loadMessagesTable();
+        if (sec === 'news') loadNewsTable();
       });
     });
     async function adminGuard() { const r = await fetch('/api/auth/me', { headers: authHeaders() }); if (r.status === 401) { localStorage.clear(); window.location.href = 'auth.html'; } }
@@ -303,6 +332,73 @@
       document.getElementById('messagesTable').innerHTML = messages.map(m => `<tr><td>${m.name}</td><td>${m.email}</td><td>${m.subject}</td><td style="max-width:250px">${m.message}</td><td>${m.date}</td><td><span class="badge ${m.read?'green':'brown'}">${m.read?'read':'unread'}</span></td><td><button class="action-btn del" onclick="deleteMessage(${m.id})">Delete</button></td></tr>`).join('');
     }
     async function deleteMessage(id) { await fetch('/api/admin/messages/' + id, { method: 'DELETE', headers: authHeaders() }); loadMessagesTable(); loadDashboard(); }
+
+    // NEWS
+    let editingNewsId = null;
+    async function loadNewsTable() {
+      const res = await fetch('/api/news');
+      const { news } = await res.json();
+      document.getElementById('newsTable').innerHTML = (news || []).map(n => `
+        <tr>
+          <td>${n.date || ''}</td>
+          <td><span class="badge green">${n.category || ''}</span></td>
+          <td><strong>${n.title || ''}</strong></td>
+          <td style="max-width:360px">${(n.summary || '').slice(0, 90)}${(n.summary || '').length > 90 ? '...' : ''}</td>
+          <td>
+            <button class="btn-edit" onclick='editNews(${JSON.stringify(n.id)})'>Edit</button>
+            <button class="btn-delete" onclick="deleteNews(${n.id})">Delete</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--gray)">No news yet.</td></tr>';
+      window._newsCache = news || [];
+    }
+    function editNews(id) {
+      const n = (window._newsCache || []).find(x => x.id === id);
+      if (!n) return;
+      editingNewsId = id;
+      document.getElementById('newsTitle').value = n.title || '';
+      document.getElementById('newsCategory').value = n.category || '';
+      document.getElementById('newsDate').value = n.date || '';
+      document.getElementById('newsIcon').value = n.icon || '';
+      document.getElementById('newsTone').value = n.tone || 'blue';
+      document.getElementById('newsSummary').value = n.summary || '';
+      document.getElementById('newsSubmitBtn').textContent = 'Update News';
+      document.getElementById('newsCancelBtn').style.display = 'inline-block';
+      document.getElementById('newsTitle').focus();
+    }
+    function cancelNewsEdit() {
+      editingNewsId = null;
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsCategory').value = '';
+      document.getElementById('newsDate').value = '';
+      document.getElementById('newsIcon').value = '';
+      document.getElementById('newsTone').value = 'blue';
+      document.getElementById('newsSummary').value = '';
+      document.getElementById('newsSubmitBtn').textContent = 'Add News';
+      document.getElementById('newsCancelBtn').style.display = 'none';
+    }
+    async function addNews() {
+      const payload = {
+        title: document.getElementById('newsTitle').value.trim(),
+        category: document.getElementById('newsCategory').value.trim(),
+        date: document.getElementById('newsDate').value,
+        icon: document.getElementById('newsIcon').value.trim(),
+        tone: document.getElementById('newsTone').value,
+        summary: document.getElementById('newsSummary').value.trim()
+      };
+      if (!payload.title || !payload.summary) { alert('Title and summary are required'); return; }
+      const url = editingNewsId ? '/api/admin/news/' + editingNewsId : '/api/admin/news';
+      const method = editingNewsId ? 'PUT' : 'POST';
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Failed to save news'); return; }
+      cancelNewsEdit();
+      loadNewsTable();
+    }
+    async function deleteNews(id) {
+      if (!confirm('Delete this news item?')) return;
+      await fetch('/api/admin/news/' + id, { method: 'DELETE', headers: authHeaders() });
+      loadNewsTable();
+    }
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
   </script>
 </body>

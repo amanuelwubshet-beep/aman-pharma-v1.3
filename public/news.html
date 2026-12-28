@@ -47,72 +47,8 @@
         <h2>What’s new at Aman Pharma</h2>
         <p>From service updates to everyday health guidance — here’s what we’ve been working on.</p>
       </div>
-      <div class="news-grid">
-        <article class="news-card">
-          <div class="news-card-media tone-blue">
-            <span class="news-icon">🚚</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">Announcement</span><span>Apr 10, 2026</span></div>
-            <h3>Delivery now reaching more cities across Ethiopia</h3>
-            <p>We’ve expanded our delivery network so more communities can access genuine, EFDA-certified medicines right at their doorstep. Our team is working to bring fast, reliable service to even more locations.</p>
-          </div>
-        </article>
-
-        <article class="news-card">
-          <div class="news-card-media tone-green">
-            <span class="news-icon">🩺</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">Health tip</span><span>Mar 28, 2026</span></div>
-            <h3>How to store your medicines safely at home</h3>
-            <p>Keep medicines in a cool, dry place away from direct sunlight. Always store them out of children’s reach, check expiry dates regularly, and keep medicines in their original packaging for safety.</p>
-          </div>
-        </article>
-
-        <article class="news-card">
-          <div class="news-card-media tone-warm">
-            <span class="news-icon">🌿</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">New arrivals</span><span>Mar 15, 2026</span></div>
-            <h3>New wellness and supplement products now in stock</h3>
-            <p>Explore our latest range of vitamins and wellness essentials, carefully selected to support your everyday health. Visit our store to see what’s new and find the right supplements for you.</p>
-          </div>
-        </article>
-
-        <article class="news-card">
-          <div class="news-card-media tone-green">
-            <span class="news-icon">💊</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">Health tip</span><span>Feb 20, 2026</span></div>
-            <h3>Why completing your antibiotic course matters</h3>
-            <p>Even when you start feeling better, finishing your prescribed antibiotic course helps fully treat the infection and prevents antibiotic resistance. Always follow your pharmacist’s or doctor’s advice.</p>
-          </div>
-        </article>
-
-        <article class="news-card">
-          <div class="news-card-media tone-blue">
-            <span class="news-icon">🤝</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">Community</span><span>Feb 05, 2026</span></div>
-            <h3>Supporting local clinics with reliable supply</h3>
-            <p>Aman Pharma continues to partner with healthcare providers across Hawassa and beyond, ensuring clinics and pharmacies have access to quality medicines when they need them most.</p>
-          </div>
-        </article>
-
-        <article class="news-card">
-          <div class="news-card-media tone-warm">
-            <span class="news-icon">📦</span>
-          </div>
-          <div class="news-card-body">
-            <div class="news-meta"><span class="news-tag">Service update</span><span>Jan 18, 2026</span></div>
-            <h3>Easy ordering through our online store</h3>
-            <p>You can now browse products, place orders, and get medicines delivered with ease. Use code <strong>WELCOME10</strong> on your first order for 10% off.</p>
-          </div>
-        </article>
+      <div class="news-grid" id="newsGrid">
+        <p style="color:var(--muted)">Loading news...</p>
       </div>
     </div>
   </section>
@@ -189,9 +125,34 @@
 
   <script src="js/app.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    function formatNewsDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return isNaN(d) ? dateStr : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function renderNewsCards(items) {
+      return (items || []).map(n => `
+        <article class="news-card">
+          <div class="news-card-media tone-${n.tone || 'blue'}">
+            <span class="news-icon">${n.icon || '📰'}</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">${n.category || 'News'}</span><span>${formatNewsDate(n.date)}</span></div>
+            <h3>${n.title}</h3>
+            <p>${n.summary}</p>
+          </div>
+        </article>`).join('');
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
       updateNavAuth();
       updateCartCount();
+      const grid = document.getElementById('newsGrid');
+      try {
+        const res = await fetch('/api/news');
+        const { news } = await res.json();
+        grid.innerHTML = news && news.length ? renderNewsCards(news) : '<p style="color:var(--muted)">No news yet. Check back soon.</p>';
+      } catch (e) {
+        grid.innerHTML = '<p style="color:var(--muted)">News could not be loaded right now.</p>';
+      }
     });
     window.addEventListener('scroll', () => {
       document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none';
