@@ -462,8 +462,8 @@ app.post('/api/newsletter', (req, res) => {
 });
 
 // ============ PAGE ROUTES ============
-const pages = ['index', 'about', 'products', 'contact', 'store', 'cart', 'auth', 'admin'];
-const routes = { '/': 'index.html', '/about': 'about.html', '/products': 'products.html', '/contact': 'contact.html', '/store': 'store.html', '/cart': 'cart.html', '/auth': 'auth.html', '/admin': 'admin.html' };
+const pages = ['index', 'about', 'products', 'contact', 'store', 'cart', 'auth', 'admin', 'news'];
+const routes = { '/': 'index.html', '/about': 'about.html', '/products': 'products.html', '/contact': 'contact.html', '/store': 'store.html', '/cart': 'cart.html', '/auth': 'auth.html', '/admin': 'admin.html', '/news': 'news.html' };
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'aman-pharma-v1.4', uptime: Math.floor(process.uptime()) });

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>News — Aman Pharma v1.4</title>
+  <meta name="description" content="Latest news, health tips, and announcements from Aman Pharma.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/mark.png">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+        <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+      </a>
+      <nav class="nav-pill" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="store.html">Store</a>
+        <a href="news.html" class="active">News</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="auth.html" class="nav-login" id="authNav">Login</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero mesh">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container">
+      <span class="eyebrow">Latest updates</span>
+      <h1>News &amp; health tips</h1>
+      <p>Announcements from Aman Pharma, practical health advice, and updates to help you and your family stay well.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">All news</div>
+        <h2>What’s new at Aman Pharma</h2>
+        <p>From service updates to everyday health guidance — here’s what we’ve been working on.</p>
+      </div>
+      <div class="news-grid">
+        <article class="news-card">
+          <div class="news-card-media tone-blue">
+            <span class="news-icon">🚚</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">Announcement</span><span>Apr 10, 2026</span></div>
+            <h3>Delivery now reaching more cities across Ethiopia</h3>
+            <p>We’ve expanded our delivery network so more communities can access genuine, EFDA-certified medicines right at their doorstep. Our team is working to bring fast, reliable service to even more locations.</p>
+          </div>
+        </article>
+
+        <article class="news-card">
+          <div class="news-card-media tone-green">
+            <span class="news-icon">🩺</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">Health tip</span><span>Mar 28, 2026</span></div>
+            <h3>How to store your medicines safely at home</h3>
+            <p>Keep medicines in a cool, dry place away from direct sunlight. Always store them out of children’s reach, check expiry dates regularly, and keep medicines in their original packaging for safety.</p>
+          </div>
+        </article>
+
+        <article class="news-card">
+          <div class="news-card-media tone-warm">
+            <span class="news-icon">🌿</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">New arrivals</span><span>Mar 15, 2026</span></div>
+            <h3>New wellness and supplement products now in stock</h3>
+            <p>Explore our latest range of vitamins and wellness essentials, carefully selected to support your everyday health. Visit our store to see what’s new and find the right supplements for you.</p>
+          </div>
+        </article>
+
+        <article class="news-card">
+          <div class="news-card-media tone-green">
+            <span class="news-icon">💊</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">Health tip</span><span>Feb 20, 2026</span></div>
+            <h3>Why completing your antibiotic course matters</h3>
+            <p>Even when you start feeling better, finishing your prescribed antibiotic course helps fully treat the infection and prevents antibiotic resistance. Always follow your pharmacist’s or doctor’s advice.</p>
+          </div>
+        </article>
+
+        <article class="news-card">
+          <div class="news-card-media tone-blue">
+            <span class="news-icon">🤝</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">Community</span><span>Feb 05, 2026</span></div>
+            <h3>Supporting local clinics with reliable supply</h3>
+            <p>Aman Pharma continues to partner with healthcare providers across Hawassa and beyond, ensuring clinics and pharmacies have access to quality medicines when they need them most.</p>
+          </div>
+        </article>
+
+        <article class="news-card">
+          <div class="news-card-media tone-warm">
+            <span class="news-icon">📦</span>
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span class="news-tag">Service update</span><span>Jan 18, 2026</span></div>
+            <h3>Easy ordering through our online store</h3>
+            <p>You can now browse products, place orders, and get medicines delivered with ease. Use code <strong>WELCOME10</strong> on your first order for 10% off.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <div class="cta-panel">
+        <div class="cta-copy">
+          <h2>Have a question?</h2>
+          <p>Our team is ready to help with product information, orders, and health guidance.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="contact.html" class="btn-light">Contact us
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="store.html" class="btn-ghost">Visit store</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="logo">
+            <span class="logo-icon"><img src="images/mark.png" alt="Aman Pharma"></span>
+            <span class="brand-text">Aman Pharma<em>v1.4 Healthcare</em></span>
+          </a>
+          <p>Your trusted pharmaceutical partner since 2010. Quality medicines, fair prices and doorstep delivery across Ethiopia.</p>
+        </div>
+        <div>
+          <h4>Quick links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About us</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="store.html">Online store</a></li>
+            <li><a href="news.html">News</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="store.html?category=antibiotics">Antibiotics</a></li>
+            <li><a href="store.html?category=pain-relief">Pain relief</a></li>
+            <li><a href="store.html?category=supplements">Supplements</a></li>
+            <li><a href="store.html?category=diabetes">Diabetes care</a></li>
+            <li><a href="store.html?category=cardio">Cardiovascular</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact us</h4>
+          <p>Mobil, Piassa, Hawassa</p>
+          <p>0911309608</p>
+          <p>wubshetbezu@gmail.com</p>
+          <p>Mon–Sat: 9 AM – 9 PM</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Aman Pharma v1.4. All rights reserved.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="X">tw</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth();
+      updateCartCount();
+    });
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').style.display = window.scrollY > 400 ? 'flex' : 'none';
+    });
+  </script>
+</body>
+</html>
