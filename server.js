@@ -272,7 +272,7 @@ app.post('/api/admin/products', authMiddleware, adminMiddleware, (req, res) => {
 });
 
 const PRODUCT_CATEGORIES = new Set(['antibiotics', 'pain-relief', 'supplements', 'allergy', 'gastro', 'diabetes', 'cardio', 'cold-flu']);
-const MAX_BULK = 500;
+const MAX_BULK = Infinity;
 
 /**
  * Check each product row on its own and save the valid ones.

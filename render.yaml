@@ -1,11 +1,10 @@
 services:
   - type: web
     name: aman-pharma-v1.3
-    env: node
+    runtime: node
     region: oregon
     plan: free
     autoDeploy: true
-    rootDir: /
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
